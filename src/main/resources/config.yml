@@ -1,0 +1,257 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                  RadiantEnchants · config.yml                  ║
+# ╚══════════════════════════════════════════════════════════════╝
+# Textos en MiniMessage (https://docs.advntr.dev/minimessage/format.html).
+# Paleta: <#A855F7> violeta principal · <#C084FC> violeta medio · <#E9D5FF> violeta claro.
+# Duraciones: "15s", "2m", "1h30m" o un número (segundos).
+# Las claves que falten aquí usan el valor por defecto del .jar.
+# El catálogo de encantamientos está en enchants.yml y los textos de las GUIs en menus.yml.
+
+# Mundos donde los encantamientos no se activan y las mesas no se abren.
+disabled-worlds: []
+
+effects:
+  # Interruptor global: false = ningún encantamiento personalizado se activa (siguen guardados en los ítems).
+  enabled: true
+  # Aviso en la action bar cuando un encantamiento se activa (cada encantamiento puede desactivarlo con notify: false).
+  proc-actionbar: true
+  # Partículas al activarse (la partícula se define por encantamiento con particle:).
+  particles: true
+  # Sonido al activarse si el encantamiento no define sound: ("" = ninguno).
+  default-sound: ""
+  # Cada cuánto se aplican los encantamientos PASSIVE (armadura puesta / herramienta en mano).
+  passive-interval: 1s
+  # Si el jugador lleva un tótem en la mano, el tótem vanilla actúa antes que phoenix_save.
+  vanilla-totem-first: true
+  # Telepatía al matar a un jugador: true = su inventario va directo al del asesino (false = cae al suelo).
+  telepathy-player-kills: false
+
+limits:
+  # Máximo de encantamientos personalizados distintos por ítem (0 = sin límite).
+  max-enchants-per-item: 5
+  # true = para aplicar un encantamiento hace falta radiantenchants.enchant.<id> (o radiantenchants.enchant.*).
+  require-enchant-permission: false
+
+lore:
+  # Posición de las líneas de encantamiento en el lore del ítem: top o bottom.
+  # El resto del lore (por ejemplo el de RadiantItems) nunca se toca.
+  position: top
+  # %color% (color del tier) %name% %level% (romano) %level_number% %tier%
+  format: "<!italic>%color%%name% <#E9D5FF>%level%"
+  # Brillo de encantamiento en ítems que solo tienen encantamientos personalizados.
+  glint: true
+
+# Nombre y color de cada rareza (también se usan en libros y GUIs).
+tiers:
+  COMMON:
+    name: "Común"
+    color: "<#A3A3A3>"
+  RARE:
+    name: "Raro"
+    color: "<#60A5FA>"
+  EPIC:
+    name: "Épico"
+    color: "<#C084FC>"
+  LEGENDARY:
+    name: "Legendario"
+    color: "<#FBBF24>"
+
+# Nombres de las categorías que se muestran en lores y GUIs.
+categories:
+  SWORD: "Espadas"
+  AXE: "Hachas"
+  PICKAXE: "Picos"
+  SHOVEL: "Palas"
+  HOE: "Azadas"
+  BOW: "Arcos"
+  CROSSBOW: "Ballestas"
+  TRIDENT: "Tridentes"
+  MACE: "Mazas"
+  HELMET: "Cascos"
+  CHESTPLATE: "Pecheras"
+  LEGGINGS: "Pantalones"
+  BOOTS: "Botas"
+  ELYTRA: "Élitros"
+  SHIELD: "Escudos"
+  FISHING_ROD: "Cañas de pescar"
+  WEAPON: "Armas"
+  TOOL: "Herramientas"
+  RANGED: "Armas a distancia"
+  ARMOR: "Armadura"
+  ALL: "Todo"
+
+economy:
+  # Cobrar los costes "money" de enchants.yml con Vault. Sin Vault (o con false) solo se cobran niveles de XP.
+  enabled: true
+
+table:
+  # Bloque que abre la mesa de encantamientos con clic derecho ("NONE" para desactivarlo).
+  block: ENCHANTING_TABLE
+  # true = hay que estar agachado (así la mesa vanilla sigue funcionando con un clic normal).
+  require-sneak: true
+
+books:
+  # Material de los libros personalizados.
+  material: ENCHANTED_BOOK
+  # %color% %name% %level% %tier% %success% %categories% · una línea "%description%" se sustituye por la descripción.
+  name: "%color%Libro de %name% %level%"
+  lore:
+    - "<gray>Rareza: %tier_color%%tier%"
+    - "%description%"
+    - ""
+    - "<gray>Éxito: <#C084FC>%success%%"
+    - "<gray>Válido para: <#E9D5FF>%categories%"
+    - "<dark_gray>Arrástralo sobre un ítem para aplicarlo."
+  # Probabilidad de éxito aleatoria de los libros comprados en la mesa (y extraídos si disenchant.book-success = -1).
+  success-min: 60
+  success-max: 100
+  # Coste de comprar un libro en la mesa, relativo al coste de aplicar ese nivel directamente.
+  price-multiplier: 0.75
+  # Aplicar arrastrando el libro sobre el ítem en el inventario.
+  drag-and-drop: true
+  # Un libro del mismo nivel que el del ítem lo sube un nivel (como el yunque).
+  combine-equal-levels: true
+  # % de probabilidad de destruir el ítem cuando el libro falla (0 = el ítem nunca se pierde).
+  fail-destroy-item-chance: 0
+
+scroll:
+  # Pergamino de desencantamiento (se consume si disenchant.require = scroll).
+  material: PAPER
+  name: "<#C084FC>Pergamino de extracción"
+  lore:
+    - "<gray>Permite extraer un encantamiento"
+    - "<gray>personalizado a un libro."
+    - ""
+    - "<dark_gray>Úsalo en /disenchant"
+
+disenchant:
+  # Bloque que abre la mesa de desencantamiento ("NONE" para desactivarlo).
+  block: GRINDSTONE
+  require-sneak: true
+  # Qué se consume al extraer: book (un libro vanilla de book-material), scroll (pergamino) o none.
+  require: book
+  book-material: BOOK
+  # Coste de cada extracción.
+  xp-levels: 3
+  money: 0
+  # Niveles que pierde el encantamiento al extraerlo (si llega a 0, el encantamiento se pierde).
+  level-loss: 0
+  # % de los niveles de XP que costó aplicar ese nivel que se devuelven al extraer.
+  refund-percent: 25
+  # % de probabilidad de que el ítem se rompa al extraer (el libro se entrega igualmente).
+  item-break-chance: 0
+  # Éxito de los libros extraídos (0-100) o -1 para usar el rango aleatorio de books.
+  book-success: 100
+
+# Compatibilidad con RadiantItems (detección automática por la etiqueta radiantitems:id del ítem).
+radiantitems:
+  # false = los ítems de RadiantItems no aceptan encantamientos personalizados.
+  enabled: true
+  # IDs de RadiantItems que nunca aceptan encantamientos.
+  blacklist: []
+  # Categorías propias para ítems concretos (si no, se usa su material). Ejemplo:
+  #   varita_fuego: [SWORD, BOW]
+  categories: {}
+
+storage:
+  # Cada cuánto se guardan en disco las estadísticas de jugadores modificadas (asíncrono).
+  save-interval: 5m
+
+sounds:
+  apply: "block.enchantment_table.use:1:1.2"
+  fail: "entity.item.break:1:0.8"
+  deny: "entity.villager.no:0.8:1"
+  disenchant: "block.grindstone.use:1:1"
+  click: "ui.button.click:0.4:1.6"
+
+update-checker:
+  enabled: true
+  # "github" (GitHub Releases) o "spigot" (SpigotMC vía api.spiget.org)
+  source: "github"
+  github-repo: "TTVPrivalo21/RadiantEnchants"
+  # Página de autor en SpigotMC (se usa para encontrar el recurso si no hay ID).
+  spigot-author-url: "https://www.spigotmc.org/resources/authors/thekillerv2.1619961/"
+  # ID numérico del recurso en SpigotMC. 0 = buscarlo por nombre en la página de autor.
+  spigot-resource-id: 0
+  # Aviso a jugadores con radiantenchants.admin al conectarse.
+  notify-admins-on-join: true
+
+messages:
+  prefix: "<#A855F7><bold>Enchants</bold></#A855F7> <dark_gray>»</dark_gray> "
+  no-permission: "<#E9D5FF>No tienes permiso para hacer eso."
+  players-only: "<#E9D5FF>Este comando solo puede usarlo un jugador."
+  player-not-found: "<#E9D5FF>No se encontró al jugador <#A855F7>%player%</#A855F7>."
+  disabled-world: "<#E9D5FF>Los encantamientos personalizados están desactivados en este mundo."
+  usage: "<#E9D5FF>Uso: <#C084FC>%usage%"
+  unknown-enchant: "<#E9D5FF>No existe el encantamiento <#A855F7>%id%</#A855F7>. Usa <#C084FC>/enchants list</#C084FC>."
+  invalid-level: "<#E9D5FF>Nivel inválido (1 - %max%)."
+  invalid-success: "<#E9D5FF>El porcentaje de éxito debe estar entre 0 y 100."
+  hold-item: "<#E9D5FF>Sujeta en la mano el ítem que quieres encantar."
+  inventory-full-dropped: "<#E9D5FF>Inventario lleno: el objeto ha caído a tus pies."
+  proc: "%color%✦ %name% %level% <#E9D5FF>activado"
+  # Comprobaciones al aplicar (%name% %level% %conflict% %limit%)
+  check-not-enchantable: "<#E9D5FF>Ese ítem no acepta encantamientos personalizados."
+  check-blocked: "<#E9D5FF>Este ítem de RadiantItems no acepta encantamientos personalizados."
+  check-incompatible: "%color%%name%<#E9D5FF> no es compatible con ese ítem."
+  check-max-level: "<#E9D5FF>El ítem ya tiene %color%%name%<#E9D5FF> al nivel máximo."
+  check-already-has: "<#E9D5FF>El ítem ya tiene %color%%name%<#E9D5FF> a ese nivel o superior."
+  check-conflict: "%color%%name%<#E9D5FF> es incompatible con <#A855F7>%conflict%</#A855F7>."
+  check-limit: "<#E9D5FF>El ítem ya tiene el máximo de <#A855F7>%limit%</#A855F7> encantamientos personalizados."
+  no-enchant-permission: "<#E9D5FF>No tienes permiso para usar %color%%name%<#E9D5FF>."
+  not-enough-levels: "<#E9D5FF>Necesitas <#A855F7>%levels%</#A855F7> niveles de experiencia (tienes %have%)."
+  not-enough-money: "<#E9D5FF>Necesitas <#A855F7>%money%</#A855F7>."
+  # Mesa y libros
+  enchant-applied: "<#C084FC>✦ Has encantado tu ítem con %color%%name% %level%<#C084FC>."
+  book-bought: "<#C084FC>Has comprado un libro de %color%%name% %level% <#E9D5FF>(%success%% de éxito)."
+  book-applied: "<#C084FC>✦ ¡El libro funcionó! %color%%name% %level%<#C084FC> aplicado."
+  book-failed: "<#E9D5FF>El libro de %color%%name%<#E9D5FF> falló y se ha consumido."
+  book-failed-item-lost: "<#E9D5FF>El libro de %color%%name%<#E9D5FF> falló... <#A855F7>y el ítem se ha destruido</#A855F7>."
+  book-stacked: "<#E9D5FF>Separa los libros: solo se puede aplicar uno a la vez."
+  # Desencantamiento
+  disenchanted: "<#C084FC>Has extraído %color%%name% %level%<#C084FC> a un libro."
+  disenchant-lost: "<#E9D5FF>%color%%name%<#E9D5FF> se ha perdido al extraerlo."
+  disenchant-item-broken: "<#A855F7>El ítem se ha roto durante la extracción.</#A855F7>"
+  disenchant-refund: "<#C084FC>Reembolso: +%levels% niveles."
+  disenchant-missing: "<#E9D5FF>El ítem ya no tiene %color%%name%<#E9D5FF>."
+  disenchant-need-book: "<#E9D5FF>Necesitas un libro vacío en el inventario para extraer."
+  disenchant-need-scroll: "<#E9D5FF>Necesitas un <#C084FC>pergamino de extracción</#C084FC> en el inventario."
+  # Administración
+  give-done: "<#C084FC>Libro de %color%%name% %level%<#C084FC> entregado a %player%."
+  give-received: "<#C084FC>Has recibido un libro de %color%%name% %level%<#C084FC>."
+  scroll-given: "<#C084FC>%amount% pergamino(s) entregado(s) a %player%."
+  admin-forced: "<#C084FC>%color%%name% %level%<#C084FC> aplicado a la fuerza al ítem de tu mano."
+  admin-removed: "<#C084FC>%color%%name%<#C084FC> eliminado del ítem."
+  test-mode-on: "<#C084FC>Modo prueba <green>activado</green>: 100% de activación y sin cooldowns."
+  test-mode-off: "<#C084FC>Modo prueba <red>desactivado</red>."
+  test-fired: "<#C084FC>Efecto de %color%%name% %level%<#C084FC> activado."
+  test-nothing: "<#E9D5FF>%color%%name%<#E9D5FF> no tuvo efecto (¿falta un objetivo cerca o es un efecto de minería?)."
+  reload-done: "<#C084FC>Configuración recargada en %ms% ms (%count% encantamientos)."
+  option-changed: "<#C084FC>%path% <dark_gray>→</dark_gray> <#E9D5FF>%value%"
+  update-available: "<#C084FC>Nueva versión de RadiantEnchants: <#E9D5FF>%installed%</#E9D5FF> → <#A855F7>%latest%</#A855F7> (%source%). <click:open_url:'%url%'><u>Descargar</u></click>"
+  # Paneles sin prefijo
+  help: |-
+    <#A855F7><bold>RadiantEnchants</bold></#A855F7> <dark_gray>·</dark_gray> <#E9D5FF>comandos
+    <#C084FC>/enchants</#C084FC> <dark_gray>-</dark_gray> <gray>mesa de encantamientos (ítem en la mano)
+    <#C084FC>/disenchant</#C084FC> <dark_gray>-</dark_gray> <gray>extraer encantamientos a libros
+    <#C084FC>/enchants list [tier]</#C084FC> <dark_gray>-</dark_gray> <gray>catálogo
+    <#C084FC>/enchants info <id></#C084FC> <dark_gray>-</dark_gray> <gray>detalles de un encantamiento
+  help-admin: |-
+    <#A855F7>Administración</#A855F7> <dark_gray>(radiantenchants.admin)</dark_gray>
+    <#C084FC>/enchants admin</#C084FC> <dark_gray>-</dark_gray> <gray>panel de administración
+    <#C084FC>/enchants admin give <jugador> <id> [nivel] [éxito%]</#C084FC>
+    <#C084FC>/enchants admin apply|fire <id> [nivel]</#C084FC> <dark_gray>-</dark_gray> <gray>forzar / probar en tu mano
+    <#C084FC>/enchants admin remove <id></#C084FC> <dark_gray>·</dark_gray> <#C084FC>inspect</#C084FC> <dark_gray>·</dark_gray> <#C084FC>test</#C084FC> <dark_gray>·</dark_gray> <#C084FC>options</#C084FC> <dark_gray>·</dark_gray> <#C084FC>reload</#C084FC>
+    <#C084FC>/enchants admin scroll <jugador> [cantidad]</#C084FC>
+    <#C084FC>/enchantgive <jugador> <id> [nivel] [éxito%]</#C084FC>
+  list-header: "<#A855F7><bold>Encantamientos</bold></#A855F7> <dark_gray>(%count%)</dark_gray>"
+  list-entry: " <dark_gray>•</dark_gray> %color%%name% <dark_gray>[%max%]</dark_gray> <gray>%tier% · %categories% <dark_gray>(%id%)"
+  info: |-
+    %color%<bold>%name%</bold> <dark_gray>(%id%)</dark_gray>
+    <gray>Rareza: %tier_color%%tier%</gray> <dark_gray>·</dark_gray> <gray>Nivel máx.: <#E9D5FF>%max%</#E9D5FF>
+    <gray>Ítems: <#E9D5FF>%categories%</#E9D5FF>
+    <gray>Se activa: <#E9D5FF>%triggers%</#E9D5FF> <dark_gray>·</dark_gray> <gray>Probabilidad: <#E9D5FF>%chance_min%% → %chance_max%%</#E9D5FF>
+    <gray>Cooldown: <#E9D5FF>%cooldown%</#E9D5FF> <dark_gray>·</dark_gray> <gray>Incompatible con: <#E9D5FF>%conflicts%</#E9D5FF>
+  inspect-header: "<#A855F7><bold>Inspección</bold></#A855F7> <gray>%item% · %categories% · RadiantItems: <#E9D5FF>%radiantitems%"
+  inspect-entry: " <dark_gray>•</dark_gray> %color%%name% %level% <dark_gray>(%id%)</dark_gray> <gray>%chance%% · cooldown %cooldown_left%"
+  inspect-unknown: " <dark_gray>•</dark_gray> <red>%id% %level%</red> <gray>(no cargado en enchants.yml)"
+  inspect-empty: " <gray>Sin encantamientos personalizados."

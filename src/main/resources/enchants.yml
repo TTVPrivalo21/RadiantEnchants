@@ -1,0 +1,6069 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                 RadiantEnchants · enchants.yml                 ║
+# ╚══════════════════════════════════════════════════════════════╝
+# Catálogo de encantamientos personalizados. Puedes añadir, quitar o cambiar entradas y usar
+# /enchants admin reload. El id (la clave) solo admite a-z, 0-9 y _ y se guarda en el ítem: si lo
+# cambias, los ítems ya encantados conservan el antiguo como "no cargado" (visible en el inspector).
+#
+# Campos de cada encantamiento:
+#   enabled        true/false (false = no se carga, pero los ítems conservan sus datos)
+#   name           nombre (MiniMessage; el color lo pone el tier en lores/mensajes)
+#   description    líneas; admiten los %valores% del efecto, %chance% y %cooldown% del nivel mostrado
+#   tier           COMMON, RARE, EPIC o LEGENDARY
+#   max-level      1-100
+#   categories     SWORD AXE PICKAXE SHOVEL HOE BOW CROSSBOW TRIDENT MACE HELMET CHESTPLATE LEGGINGS
+#                  BOOTS ELYTRA SHIELD FISHING_ROD · grupos: WEAPON TOOL RANGED ARMOR ALL
+#   trigger        ATTACK (golpe cuerpo a cuerpo) · PROJECTILE_HIT (flecha/virote/tridente) · DEFEND (armadura
+#                  al recibir daño de una entidad) · KILL · BLOCK_BREAK · FATAL (golpe mortal, armadura) ·
+#                  PASSIVE (cada effects.passive-interval). Puede ser una lista: [KILL, BLOCK_BREAK]
+#   chance         % de activación en el nivel I · chance-per-level: % extra por cada nivel
+#   cooldown       tiempo mínimo entre activaciones por jugador ("0s" = sin cooldown)
+#   conflicts      ids con los que no puede convivir en el mismo ítem
+#   obtainable     false = no aparece en la mesa (solo admins / libros dados por comando)
+#   cost           xp-levels, xp-levels-per-level, money, money-per-level (money solo con Vault)
+#   sound          "clave.del.sonido:volumen:tono" al activarse · particle: partícula sin datos (FLAME, HEART...)
+#   notify         false = sin aviso en la action bar
+#   effect.type    HEAL_ON_HIT · HEAL_ON_KILL · POTION_TARGET · POTION_SELF · LIGHTNING · IGNITE ·
+#                  DAMAGE_BOOST · DAMAGE_REDUCTION · REFLECT · TELEPATHY · AUTO_SMELT · VEINMINER ·
+#                  XP_MULTIPLIER · PHOENIX  (cada parámetro numérico admite "<parámetro>-per-level")
+
+enchants:
+
+  # ───────────────────────────── Armas ─────────────────────────────
+
+  lifesteal:
+    name: "Robo de vida"
+    description:
+      - "<gray>Cura un <#E9D5FF>%percent%%</#E9D5FF> del daño infligido"
+      - "<gray>(máx. %max_hearts% ❤ por golpe)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [vampirism]
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    effect:
+      type: HEAL_ON_HIT
+      percent: 15
+      percent-per-level: 5
+      max-hearts: 2
+      max-hearts-per-level: 0.5
+
+  vampirism:
+    name: "Vampirismo"
+    description:
+      - "<gray>Al matar recuperas <#E9D5FF>%hearts% ❤</#E9D5FF>"
+      - "<gray>y <#E9D5FF>%saturation%</#E9D5FF> de saturación."
+    tier: EPIC
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 2s
+    conflicts: [lifesteal]
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.player.burp:0.6:0.8"
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: HEAL_ON_KILL
+      hearts: 2
+      hearts-per-level: 1
+      saturation: 2
+      saturation-per-level: 1
+
+  lightning_strike:
+    name: "Golpe de trueno"
+    description:
+      - "<gray>Invoca un rayo sobre el objetivo que"
+      - "<gray>inflige <#E9D5FF>+%damage%</#E9D5FF> de daño (sin fuego)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [SWORD, AXE, MACE]
+    trigger: ATTACK
+    chance: 8
+    chance-per-level: 4
+    cooldown: 8s
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "entity.lightning_bolt.thunder:0.6:1.4"
+    particle: ELECTRIC_SPARK
+    effect:
+      type: LIGHTNING
+      damage: 4
+      damage-per-level: 2
+
+  frost_slow:
+    name: "Escarcha"
+    description:
+      - "<gray>Ralentiza al objetivo (<#E9D5FF>Lentitud %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD, AXE, TRIDENT]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 10
+    cooldown: 3s
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 3
+    particle: SNOWFLAKE
+    effect:
+      type: POTION_TARGET
+      potion: slowness
+      amplifier: 1
+      amplifier-per-level: 0.5
+      duration: 2
+      duration-per-level: 1
+
+  blaze_edge:
+    name: "Filo ígneo"
+    description:
+      - "<gray>Prende fuego al objetivo durante"
+      - "<gray><#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 2
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 25
+    chance-per-level: 15
+    cooldown: 2s
+    cost:
+      xp-levels: 4
+      xp-levels-per-level: 3
+    particle: FLAME
+    effect:
+      type: IGNITE
+      seconds: 3
+      seconds-per-level: 2
+
+  berserk:
+    name: "Berserker"
+    description:
+      - "<gray>Por debajo del <#E9D5FF>%below_health%%</#E9D5FF> de vida tus golpes"
+      - "<gray>hacen <#E9D5FF>+%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD, AXE, MACE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    notify: false
+    cost:
+      xp-levels: 15
+      xp-levels-per-level: 6
+      money: 1500
+      money-per-level: 750
+    particle: ANGRY_VILLAGER
+    effect:
+      type: DAMAGE_BOOST
+      percent: 15
+      percent-per-level: 10
+      below-health-percent: 40
+
+  # ─────────────────────── Arcos, ballestas y tridentes ───────────────────────
+
+  venom_arrow:
+    name: "Flecha venenosa"
+    description:
+      - "<gray>Tus proyectiles envenenan (<#E9D5FF>Veneno %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 35
+    chance-per-level: 15
+    cooldown: 1s
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 600
+      money-per-level: 300
+    particle: ITEM_SLIME
+    effect:
+      type: POTION_TARGET
+      potion: poison
+      amplifier: 1
+      amplifier-per-level: 0.5
+      duration: 3
+      duration-per-level: 1
+
+  storm_caller:
+    name: "Llamatormentas"
+    description:
+      - "<gray>Los proyectiles invocan un rayo que"
+      - "<gray>inflige <#E9D5FF>+%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [RANGED]
+    trigger: PROJECTILE_HIT
+    chance: 20
+    chance-per-level: 10
+    cooldown: 6s
+    cost:
+      xp-levels: 14
+      xp-levels-per-level: 6
+      money: 1500
+      money-per-level: 1000
+    sound: "item.trident.thunder:0.5:1.2"
+    particle: ELECTRIC_SPARK
+    effect:
+      type: LIGHTNING
+      damage: 3
+      damage-per-level: 2
+
+  # ─────────────────────────── Herramientas ───────────────────────────
+
+  telepathy:
+    name: "Telepatía"
+    description:
+      - "<gray>Los drops de bloques y mobs van"
+      - "<gray>directos a tu inventario."
+    tier: RARE
+    max-level: 1
+    categories: [TOOL, WEAPON]
+    trigger: [BLOCK_BREAK, KILL]
+    chance: 100
+    cooldown: 0s
+    notify: false
+    cost:
+      xp-levels: 10
+      money: 800
+    effect:
+      type: TELEPATHY
+      include-exp: true
+
+  auto_smelt:
+    name: "Autofundición"
+    description:
+      - "<gray>Los bloques minados se funden al"
+      - "<gray>instante (hierro, oro, cobre, arena...)."
+    tier: EPIC
+    max-level: 1
+    categories: [PICKAXE, SHOVEL, AXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    notify: false
+    cost:
+      xp-levels: 15
+      money: 1200
+    particle: FLAME
+    effect:
+      type: AUTO_SMELT
+      smelt-exp: true
+
+  veinminer:
+    name: "Minero de vetas"
+    description:
+      - "<gray>Mina la veta completa de mineral"
+      - "<gray>(hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques, %sneak%)."
+    tier: EPIC
+    max-level: 3
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 1s
+    notify: false
+    cost:
+      xp-levels: 14
+      xp-levels-per-level: 6
+      money: 1500
+      money-per-level: 1000
+    effect:
+      type: VEINMINER
+      require-sneak: true
+      max-blocks: 8
+      max-blocks-per-level: 8
+      blocks: ["*_ORE", "ANCIENT_DEBRIS", "RAW_*_BLOCK"]
+
+  timber:
+    name: "Leñador"
+    description:
+      - "<gray>Tala el árbol entero de un golpe"
+      - "<gray>(hasta <#E9D5FF>%max_blocks%</#E9D5FF> troncos, %sneak%)."
+    tier: RARE
+    max-level: 3
+    categories: [AXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 1s
+    notify: false
+    cost:
+      xp-levels: 10
+      xp-levels-per-level: 4
+      money: 800
+      money-per-level: 400
+    effect:
+      type: VEINMINER
+      require-sneak: true
+      max-blocks: 16
+      max-blocks-per-level: 16
+      blocks: ["*_LOG", "*_WOOD", "*_STEM", "*_HYPHAE"]
+
+  haste_aura:
+    name: "Aura de prisa"
+    description:
+      - "<gray>Mientras la sostienes obtienes"
+      - "<gray><#E9D5FF>Prisa minera %amplifier%</#E9D5FF>."
+    tier: RARE
+    max-level: 3
+    categories: [PICKAXE, SHOVEL, AXE]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 5
+      money: 700
+      money-per-level: 400
+    effect:
+      type: POTION_SELF
+      potion: haste
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  xp_boost:
+    name: "Sabiduría"
+    description:
+      - "<gray>Multiplica por <#E9D5FF>x%multiplier%</#E9D5FF> la experiencia"
+      - "<gray>de mobs y bloques."
+    tier: RARE
+    max-level: 3
+    categories: [WEAPON, TOOL, RANGED]
+    trigger: [KILL, BLOCK_BREAK]
+    chance: 100
+    cooldown: 0s
+    notify: false
+    cost:
+      xp-levels: 6
+      xp-levels-per-level: 6
+      money: 600
+      money-per-level: 600
+    effect:
+      type: XP_MULTIPLIER
+      multiplier: 1.5
+      multiplier-per-level: 0.5
+
+  # ───────────────────────────── Armadura ─────────────────────────────
+
+  phoenix_save:
+    name: "Salvación del fénix"
+    description:
+      - "<gray>Evita un golpe mortal: sobrevives con"
+      - "<gray><#E9D5FF>%hearts% ❤</#E9D5FF>, regeneración y resistencia al fuego."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: FATAL
+    chance: 100
+    cooldown: 10m
+    cost:
+      xp-levels: 30
+      xp-levels-per-level: 10
+      money: 5000
+      money-per-level: 2500
+    effect:
+      type: PHOENIX
+      hearts: 3
+      hearts-per-level: 1
+      effects:
+        - "regeneration:2:6"
+        - "fire_resistance:1:10"
+        - "absorption:1:10"
+
+  guardian:
+    name: "Guardián"
+    description:
+      - "<gray>Reduce el daño recibido de entidades"
+      - "<gray>en un <#E9D5FF>%percent%%</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 25
+    chance-per-level: 10
+    cooldown: 0s
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 6
+      money: 1200
+      money-per-level: 600
+    particle: ENCHANTED_HIT
+    effect:
+      type: DAMAGE_REDUCTION
+      percent: 15
+      percent-per-level: 5
+
+  spiked_armor:
+    name: "Púas"
+    description:
+      - "<gray>Devuelve un <#E9D5FF>%percent%%</#E9D5FF> del daño recibido"
+      - "<gray>al atacante."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [ARMOR]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 10
+    cooldown: 1s
+    conflicts: [frost_guard]
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 600
+      money-per-level: 300
+    particle: CRIT
+    effect:
+      type: REFLECT
+      percent: 15
+      percent-per-level: 10
+
+  frost_guard:
+    name: "Guardia gélida"
+    description:
+      - "<gray>Quien te golpea queda congelado"
+      - "<gray>(<#E9D5FF>Lentitud %amplifier%</#E9D5FF> durante %duration%s)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 2
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 15
+    cooldown: 4s
+    conflicts: [spiked_armor]
+    cost:
+      xp-levels: 9
+      xp-levels-per-level: 5
+    particle: SNOWFLAKE
+    effect:
+      type: POTION_TARGET
+      potion: slowness
+      amplifier: 2
+      duration: 3
+      duration-per-level: 1
+
+  adrenaline:
+    name: "Adrenalina"
+    description:
+      - "<gray>Al recibir un golpe obtienes"
+      - "<gray><#E9D5FF>Velocidad %amplifier%</#E9D5FF> durante %duration%s."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [LEGGINGS, BOOTS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 15s
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 4
+    sound: "entity.player.breath:0.8:1.4"
+    particle: CLOUD
+    effect:
+      type: POTION_SELF
+      potion: speed
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  swiftness:
+    name: "Celeridad"
+    description:
+      - "<gray>Velocidad permanente mientras"
+      - "<gray>las llevas puestas (<#E9D5FF>Velocidad %amplifier%</#E9D5FF>)."
+    tier: COMMON
+    max-level: 2
+    categories: [BOOTS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    cost:
+      xp-levels: 6
+      xp-levels-per-level: 6
+    effect:
+      type: POTION_SELF
+      potion: speed
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  night_vision:
+    name: "Visión nocturna"
+    description:
+      - "<gray>Visión nocturna permanente mientras"
+      - "<gray>llevas el casco."
+    tier: COMMON
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    cost:
+      xp-levels: 5
+    effect:
+      type: POTION_SELF
+      potion: night_vision
+      amplifier: 1
+      duration: 30
+
+  # ═══════════════════════════ Catálogo ampliado ═══════════════════════════
+
+  # ── Espadas y hachas ──
+
+  bloodthirst:
+    name: "Sed de sangre"
+    description:
+      - "<gray>Con poca vida curas un <#E9D5FF>%percent%%</#E9D5FF> del daño"
+      - "<gray>infligido (máx. <#E9D5FF>%max_hearts% ❤</#E9D5FF>)."
+      - "<gray>Solo por debajo del <#E9D5FF>%holder_health%%</#E9D5FF> de vida."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 40
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [lifesteal, vital_strike, lunar_fang]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: DAMAGE_INDICATOR
+    conditions:
+      holder-below-health-percent: 40
+    effect:
+      type: "HEAL_ON_HIT"
+      percent: 20
+      percent-per-level: 5
+      max-hearts: 2
+      max-hearts-per-level: 1
+
+  executioner:
+    name: "Verdugo"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño a objetivos con menos"
+      - "<gray>del <#E9D5FF>%target_health%%</#E9D5FF> de vida."
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: CRIT
+    conditions:
+      target-below-health-percent: 30
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 20
+      percent-per-level: 10
+
+  critical_edge:
+    name: "Filo crítico"
+    description:
+      - "<gray>Los golpes críticos (cayendo) hacen"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño extra."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CRIT
+    conditions:
+      critical: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 5
+
+  night_hunter:
+    name: "Cazador nocturno"
+    description:
+      - "<gray>De noche infliges +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [dawn_blade]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SOUL
+    conditions:
+      time: "night"
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  dawn_blade:
+    name: "Hoja del alba"
+    description:
+      - "<gray>De día infliges +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [night_hunter]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: END_ROD
+    conditions:
+      time: "day"
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  purifier:
+    name: "Purificador"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra no-muertos."
+    tier: COMMON
+    max-level: 5
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [pest_bane, beast_slayer, monster_scourge]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: END_ROD
+    conditions:
+      targets: ["UNDEAD"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  pest_bane:
+    name: "Azote de plagas"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra artrópodos"
+      - "<gray>(arañas, lepismas, endermites, abejas)."
+    tier: COMMON
+    max-level: 5
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [beast_slayer, monster_scourge, purifier]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: WARPED_SPORE
+    conditions:
+      targets: ["ARTHROPOD"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 6
+
+  beast_slayer:
+    name: "Cazador de bestias"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra animales."
+    tier: COMMON
+    max-level: 5
+    categories: [WEAPON, RANGED]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [monster_scourge, purifier, pest_bane]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CRIT
+    conditions:
+      targets: ["ANIMAL"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 5
+
+  monster_scourge:
+    name: "Azote de monstruos"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra cualquier monstruo hostil."
+    tier: RARE
+    max-level: 4
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [purifier, pest_bane, beast_slayer]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ANGRY_VILLAGER
+    conditions:
+      targets: ["MONSTER"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 6
+      percent-per-level: 4
+
+  giant_slayer:
+    name: "Matagigantes"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra jefes"
+      - "<gray>(Wither y Dragón del End)."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: TOTEM_OF_UNDYING
+    conditions:
+      targets: ["BOSS"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 20
+      percent-per-level: 10
+
+  duelist:
+    name: "Duelista"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra jugadores."
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SWEEP_ATTACK
+    conditions:
+      targets: ["PLAYER"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 5
+      percent-per-level: 3
+
+  hemorrhage:
+    name: "Hemorragia"
+    description:
+      - "<gray>Provoca un sangrado de <#E9D5FF>%hits%</#E9D5FF> golpes de <#E9D5FF>%damage%</#E9D5FF>"
+      - "<gray>cada <#E9D5FF>%interval%s</#E9D5FF> (<#E9D5FF>%total%</#E9D5FF> en total)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 3s
+    conflicts: [lacerate, deep_cut]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: "BLEED"
+      damage: 1
+      damage-per-level: 0.5
+      hits: 3
+      hits-per-level: 1
+      interval: 1
+
+  lacerate:
+    name: "Desgarro"
+    description:
+      - "<gray>El hacha desgarra: <#E9D5FF>%hits%</#E9D5FF> golpes de <#E9D5FF>%damage%</#E9D5FF>"
+      - "<gray>cada <#E9D5FF>%interval%s</#E9D5FF> (<#E9D5FF>%total%</#E9D5FF> en total)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [AXE]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 5
+    cooldown: 4s
+    conflicts: [deep_cut, hemorrhage]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: "BLEED"
+      damage: 1.5
+      damage-per-level: 0.5
+      hits: 4
+      hits-per-level: 1
+      interval: 0.75
+
+  deep_cut:
+    name: "Corte profundo"
+    description:
+      - "<gray>Los golpes críticos abren una herida que"
+      - "<gray>inflige <#E9D5FF>%total%</#E9D5FF> durante <#E9D5FF>%hits%</#E9D5FF> segundos."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 5s
+    conflicts: [hemorrhage, lacerate]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: DAMAGE_INDICATOR
+    conditions:
+      critical: true
+    effect:
+      type: "BLEED"
+      damage: 0.5
+      damage-per-level: 0.5
+      hits: 3
+      interval: 1
+
+  frost_touch:
+    name: "Toque gélido"
+    description:
+      - "<gray>Congela al objetivo durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 4s
+    conflicts: [absolute_zero, ember, blaze_edge, eternal_flame]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    sound: "block.glass.break:0.6:1.6"
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 2
+      seconds-per-level: 1
+
+  absolute_zero:
+    name: "Cero absoluto"
+    description:
+      - "<gray>Congela por completo al objetivo"
+      - "<gray>durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [SWORD, AXE, MACE]
+    trigger: ATTACK
+    chance: 8
+    chance-per-level: 3
+    cooldown: 10s
+    conflicts: [ember, blaze_edge, infernal, frost_touch, glaciation]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "block.glass.break:0.8:0.6"
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 4
+      seconds-per-level: 2
+
+  ember:
+    name: "Brasa"
+    description:
+      - "<gray>Prende fuego al objetivo <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [blaze_edge, infernal, frost_slow, frost_touch, absolute_zero, eternal_flame]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: FLAME
+    effect:
+      type: "IGNITE"
+      seconds: 2
+      seconds-per-level: 1
+
+  infernal:
+    name: "Infernal"
+    description:
+      - "<gray>En el Nether cada golpe incendia al"
+      - "<gray>objetivo durante <#E9D5FF>%seconds%s</#E9D5FF>."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [blaze_edge, frost_slow, absolute_zero, ember, eternal_flame]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SOUL_FIRE_FLAME
+    conditions:
+      dimensions: ["NETHER"]
+    effect:
+      type: "IGNITE"
+      seconds: 3
+      seconds-per-level: 2
+
+  battering:
+    name: "Embestida"
+    description:
+      - "<gray>Empuja al objetivo con fuerza <#E9D5FF>%strength%</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 25
+    chance-per-level: 10
+    cooldown: 2s
+    conflicts: [grappling]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "KNOCKBACK"
+      strength: 0.6
+      strength-per-level: 0.3
+      lift: 0.25
+
+  grappling:
+    name: "Gancho"
+    description:
+      - "<gray>Atrae al objetivo hacia ti"
+      - "<gray>(fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [AXE]
+    trigger: ATTACK
+    chance: 25
+    chance-per-level: 10
+    cooldown: 4s
+    conflicts: [battering, void_scepter]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CRIT
+    effect:
+      type: "PULL"
+      strength: 0.6
+      strength-per-level: 0.2
+      lift: 0.2
+
+  voltaic_arc:
+    name: "Arco voltaico"
+    description:
+      - "<gray>Una chispa salta a <#E9D5FF>%targets%</#E9D5FF> enemigos cercanos"
+      - "<gray>(radio <#E9D5FF>%radius%</#E9D5FF>) y les hace <#E9D5FF>%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 12
+    chance-per-level: 4
+    cooldown: 5s
+    conflicts: [chain_lightning]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.bee.sting:0.6:1.8"
+    particle: ELECTRIC_SPARK
+    effect:
+      type: "CHAIN"
+      damage: 2
+      damage-per-level: 1
+      radius: 4
+      radius-per-level: 1
+      targets: 2
+      targets-per-level: 1
+
+  chain_lightning:
+    name: "Relámpago encadenado"
+    description:
+      - "<gray>Una descarga recorre <#E9D5FF>%targets%</#E9D5FF> objetivos (también"
+      - "<gray>jugadores) en <#E9D5FF>%radius%</#E9D5FF> bloques: <#E9D5FF>%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [SWORD, AXE, TRIDENT]
+    trigger: ATTACK
+    chance: 8
+    chance-per-level: 3
+    cooldown: 8s
+    conflicts: [voltaic_arc]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "item.trident.thunder:0.4:1.6"
+    particle: ELECTRIC_SPARK
+    effect:
+      type: "CHAIN"
+      damage: 3
+      damage-per-level: 1.5
+      radius: 6
+      radius-per-level: 1
+      targets: 3
+      targets-per-level: 1
+      hit-players: true
+
+  knowledge_leech:
+    name: "Sanguijuela del saber"
+    description:
+      - "<gray>Roba <#E9D5FF>%points%</#E9D5FF> puntos de experiencia a jugadores"
+      - "<gray>y genera <#E9D5FF>%mob_points%</#E9D5FF> al golpear mobs."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 3s
+    conflicts: [soul_harvest]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ENCHANT
+    effect:
+      type: "XP_STEAL"
+      points: 3
+      points-per-level: 2
+      mob-points: 1
+      mob-points-per-level: 1
+
+  soul_harvest:
+    name: "Cosecha de almas"
+    description:
+      - "<gray>Al matar robas <#E9D5FF>%points%</#E9D5FF> de experiencia a jugadores"
+      - "<gray>y obtienes <#E9D5FF>%mob_points%</#E9D5FF> extra de los mobs."
+    tier: EPIC
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    conflicts: [knowledge_leech]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.experience_orb.pickup:0.6:0.6"
+    particle: SCULK_SOUL
+    effect:
+      type: "XP_STEAL"
+      points: 10
+      points-per-level: 5
+      mob-points: 3
+      mob-points-per-level: 2
+
+  venom_blade:
+    name: "Hoja venenosa"
+    description:
+      - "<gray>Envenena (<#E9D5FF>Veneno %amplifier%</#E9D5FF>) al objetivo"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 0s
+    conflicts: [withering_touch]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "POTION_TARGET"
+      potion: "poison"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 1
+
+  withering_touch:
+    name: "Toque marchito"
+    description:
+      - "<gray>Marchita al objetivo (<#E9D5FF>Wither %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 4s
+    conflicts: [venom_blade]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SMOKE
+    effect:
+      type: "POTION_TARGET"
+      potion: "wither"
+      amplifier: 1
+      amplifier-per-level: 0.5
+      duration: 3
+      duration-per-level: 1
+
+  enfeeble:
+    name: "Debilitar"
+    description:
+      - "<gray>Aplica <#E9D5FF>Debilidad %amplifier%</#E9D5FF> al objetivo"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 5s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: WITCH
+    effect:
+      type: "POTION_TARGET"
+      potion: "weakness"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 2
+
+  blinding_strike:
+    name: "Golpe cegador"
+    description:
+      - "<gray>Ciega al objetivo durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 8s
+    conflicts: [dusk_strike]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SQUID_INK
+    effect:
+      type: "POTION_TARGET"
+      potion: "blindness"
+      amplifier: 1
+      duration: 2
+      duration-per-level: 1
+
+  dizzying_blow:
+    name: "Golpe mareante"
+    description:
+      - "<gray>Marea al objetivo durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [AXE, MACE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 6s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: WITCH
+    effect:
+      type: "POTION_TARGET"
+      potion: "nausea"
+      amplifier: 1
+      duration: 4
+      duration-per-level: 2
+
+  marking:
+    name: "Marcador"
+    description:
+      - "<gray>El objetivo brilla y se ve a través"
+      - "<gray>de las paredes durante <#E9D5FF>%duration%s</#E9D5FF>."
+    tier: COMMON
+    max-level: 2
+    categories: [WEAPON, RANGED]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: GLOW
+    effect:
+      type: "POTION_TARGET"
+      potion: "glowing"
+      amplifier: 1
+      duration: 5
+      duration-per-level: 5
+
+  weightless:
+    name: "Ingravidez"
+    description:
+      - "<gray>Hace levitar al objetivo (<#E9D5FF>Levitación %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [SWORD, MACE]
+    trigger: ATTACK
+    chance: 8
+    chance-per-level: 4
+    cooldown: 10s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: END_ROD
+    effect:
+      type: "POTION_TARGET"
+      potion: "levitation"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 2
+
+  starving_edge:
+    name: "Filo famélico"
+    description:
+      - "<gray>Provoca <#E9D5FF>Hambre %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 5
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "POTION_TARGET"
+      potion: "hunger"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 6
+
+  exhausting_blow:
+    name: "Golpe agotador"
+    description:
+      - "<gray>Aplica <#E9D5FF>Fatiga %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [AXE, MACE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 6s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SMOKE
+    effect:
+      type: "POTION_TARGET"
+      potion: "mining_fatigue"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 5
+
+  dusk_strike:
+    name: "Golpe del ocaso"
+    description:
+      - "<gray>Sume al objetivo en <#E9D5FF>Oscuridad</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 10s
+    conflicts: [blinding_strike]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SCULK_SOUL
+    effect:
+      type: "POTION_TARGET"
+      potion: "darkness"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 2
+
+  rising_fury:
+    name: "Furia creciente"
+    description:
+      - "<gray>Te otorga <#E9D5FF>Fuerza %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 15s
+    conflicts: [berserk]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ANGRY_VILLAGER
+    effect:
+      type: "POTION_SELF"
+      potion: "strength"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 5
+
+  gust:
+    name: "Ráfaga"
+    description:
+      - "<gray>Al golpear ganas <#E9D5FF>Velocidad %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 8s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      amplifier-per-level: 0.5
+      duration: 3
+      duration-per-level: 1
+
+  trophy:
+    name: "Trofeo"
+    description:
+      - "<gray>Al matar ganas <#E9D5FF>Absorción %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 20s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: TOTEM_OF_UNDYING
+    effect:
+      type: "POTION_SELF"
+      potion: "absorption"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 20
+
+  second_wind:
+    name: "Segundo aliento"
+    description:
+      - "<gray>Al matar regeneras vida (<#E9D5FF>Regeneración %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 10s
+    conflicts: [vampirism]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HEART
+    effect:
+      type: "POTION_SELF"
+      potion: "regeneration"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 1
+
+  butcher:
+    name: "Carnicero"
+    description:
+      - "<gray>Al matar recuperas <#E9D5FF>%food%</#E9D5FF> de comida"
+      - "<gray>y <#E9D5FF>%saturation%</#E9D5FF> de saturación."
+    tier: COMMON
+    max-level: 3
+    categories: [AXE, SWORD]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "FEED"
+      food: 1
+      food-per-level: 1
+      saturation: 0.5
+      saturation-per-level: 0.5
+
+  vital_strike:
+    name: "Golpe vital"
+    description:
+      - "<gray>Cada golpe crítico te cura <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 3s
+    conflicts: [lifesteal, bloodthirst]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    conditions:
+      critical: true
+    effect:
+      type: "HEAL"
+      hearts: 0.5
+      hearts-per-level: 0.5
+
+  storm_wrath:
+    name: "Ira de la tormenta"
+    description:
+      - "<gray>Mientras llueve tus golpes invocan"
+      - "<gray>rayos de <#E9D5FF>+%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 6s
+    conflicts: [lightning_strike, divine_wrath]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.lightning_bolt.thunder:0.5:1.5"
+    particle: ELECTRIC_SPARK
+    conditions:
+      raining: true
+    effect:
+      type: "LIGHTNING"
+      damage: 3
+      damage-per-level: 1.5
+
+  plunderer:
+    name: "Saqueador"
+    description:
+      - "<gray>Los mobs que matas sueltan <#E9D5FF>%copies%</#E9D5FF> copia(s)"
+      - "<gray>extra de su botín."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 15
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [gift_bringer]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+
+  wisdom:
+    name: "Sabiduría"
+    description:
+      - "<gray>Los mobs sueltan <#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: COMMON
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    conflicts: [xp_boost, scholar]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: ENCHANT
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.25
+      multiplier-per-level: 0.25
+
+  loot_magnet:
+    name: "Imán de botín"
+    description:
+      - "<gray>Al matar atraes los objetos y la"
+      - "<gray>experiencia en <#E9D5FF>%radius%</#E9D5FF> bloques."
+    tier: COMMON
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    conflicts: [magnetism]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: PORTAL
+    effect:
+      type: "MAGNET"
+      radius: 4
+      radius-per-level: 2
+
+  blood_forge:
+    name: "Forja de sangre"
+    description:
+      - "<gray>Cada muerte repara <#E9D5FF>%durability%</#E9D5FF> de durabilidad"
+      - "<gray>del arma."
+    tier: RARE
+    max-level: 3
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: WAX_ON
+    effect:
+      type: "REPAIR"
+      durability: 3
+      durability-per-level: 3
+
+  fullness:
+    name: "Plenitud"
+    description:
+      - "<gray>Con la vida por encima del <#E9D5FF>%holder_min_health%%</#E9D5FF> infliges"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD, AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [berserk]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    conditions:
+      holder-above-health-percent: 90
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 6
+      percent-per-level: 4
+
+  stalker:
+    name: "Acechador"
+    description:
+      - "<gray>Agachado infliges +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SMOKE
+    conditions:
+      sneaking: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  void_hunter:
+    name: "Cazador del vacío"
+    description:
+      - "<gray>En el End infliges +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [WEAPON, RANGED]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: PORTAL
+    conditions:
+      dimensions: ["THE_END"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 5
+
+  lunar_fang:
+    name: "Colmillo lunar"
+    description:
+      - "<gray>De noche curas un <#E9D5FF>%percent%%</#E9D5FF> del daño"
+      - "<gray>(máx. <#E9D5FF>%max_hearts% ❤</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [lifesteal, bloodthirst]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SOUL
+    conditions:
+      time: "night"
+    effect:
+      type: "HEAL_ON_HIT"
+      percent: 10
+      percent-per-level: 5
+      max-hearts: 1.5
+      max-hearts-per-level: 0.5
+
+  shadow_assassin:
+    name: "Asesino sombrío"
+    description:
+      - "<gray>Al matar te vuelves invisible"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [SWORD]
+    trigger: KILL
+    chance: 100
+    cooldown: 30s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SMOKE
+    effect:
+      type: "POTION_SELF"
+      potion: "invisibility"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 2
+
+  cleave:
+    name: "Hendidura"
+    description:
+      - "<gray>El tajo golpea a los enemigos en <#E9D5FF>%radius%</#E9D5FF>"
+      - "<gray>bloques con <#E9D5FF>%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [AXE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 4s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SWEEP_ATTACK
+    effect:
+      type: "SHOCKWAVE"
+      damage: 2
+      damage-per-level: 1
+      radius: 2
+      radius-per-level: 0.5
+
+  guard_breaker:
+    name: "Rompeguardias"
+    description:
+      - "<gray>El hacha castiga a los jugadores:"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra ellos."
+    tier: RARE
+    max-level: 2
+    categories: [AXE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CRIT
+    conditions:
+      targets: ["PLAYER"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 10
+
+  # ── Maza ──
+
+  earthquake:
+    name: "Terremoto"
+    description:
+      - "<gray>Los golpes críticos crean una onda que"
+      - "<gray>daña <#E9D5FF>%damage%</#E9D5FF> en <#E9D5FF>%radius%</#E9D5FF> bloques."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [MACE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 6s
+    conflicts: [shockburst]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "entity.generic.explode:0.5:1.2"
+    particle: EXPLOSION
+    conditions:
+      critical: true
+    effect:
+      type: "SHOCKWAVE"
+      damage: 3
+      damage-per-level: 2
+      radius: 3
+      radius-per-level: 1
+
+  shockburst:
+    name: "Onda expansiva"
+    description:
+      - "<gray>Lanza por los aires al objetivo"
+      - "<gray>(fuerza <#E9D5FF>%strength%</#E9D5FF>, elevación <#E9D5FF>%lift%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [MACE]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 5
+    cooldown: 5s
+    conflicts: [earthquake]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: CLOUD
+    effect:
+      type: "KNOCKBACK"
+      strength: 1.2
+      strength-per-level: 0.4
+      lift: 0.4
+      lift-per-level: 0.1
+
+  falcon_dive:
+    name: "Picado del halcón"
+    description:
+      - "<gray>Golpear mientras planeas con élitros"
+      - "<gray>hace +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [MACE, SWORD]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: CLOUD
+    conditions:
+      gliding: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 15
+      percent-per-level: 10
+
+  glaciation:
+    name: "Glaciación"
+    description:
+      - "<gray>El impacto congela al objetivo"
+      - "<gray>durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [MACE]
+    trigger: ATTACK
+    chance: 25
+    chance-per-level: 10
+    cooldown: 6s
+    conflicts: [absolute_zero]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 2
+      seconds-per-level: 1
+
+  crusher:
+    name: "Triturador"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra no-muertos"
+      - "<gray>y artrópodos."
+    tier: RARE
+    max-level: 3
+    categories: [MACE]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CRIT
+    conditions:
+      targets: ["UNDEAD", "ARTHROPOD"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 4
+
+  # ── Tridente ──
+
+  abyssal_harpoon:
+    name: "Arpón abisal"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño contra criaturas acuáticas."
+    tier: RARE
+    max-level: 3
+    categories: [TRIDENT]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: BUBBLE
+    conditions:
+      targets: ["AQUATIC"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 8
+
+  red_tide:
+    name: "Marea roja"
+    description:
+      - "<gray>Dentro del agua infliges +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [TRIDENT]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: BUBBLE
+    conditions:
+      in-water: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  harpoon:
+    name: "Arpón"
+    description:
+      - "<gray>El tridente lanzado arrastra al"
+      - "<gray>objetivo hacia ti (fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [TRIDENT]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 4s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SPLASH
+    effect:
+      type: "PULL"
+      strength: 0.8
+      strength-per-level: 0.3
+      lift: 0.2
+
+  tidal_wave:
+    name: "Maremoto"
+    description:
+      - "<gray>En el agua desatas una ola de <#E9D5FF>%damage%</#E9D5FF>"
+      - "<gray>de daño en <#E9D5FF>%radius%</#E9D5FF> bloques."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [TRIDENT]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 20
+    chance-per-level: 5
+    cooldown: 6s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.generic.splash:0.8:0.8"
+    particle: SPLASH
+    conditions:
+      in-water: true
+    effect:
+      type: "SHOCKWAVE"
+      damage: 2
+      damage-per-level: 1
+      radius: 3
+      radius-per-level: 1
+
+  ocean_storm:
+    name: "Tormenta oceánica"
+    description:
+      - "<gray>Con lluvia el impacto salta a <#E9D5FF>%targets%</#E9D5FF> enemigos"
+      - "<gray>en <#E9D5FF>%radius%</#E9D5FF> bloques (<#E9D5FF>%damage%</#E9D5FF> de daño)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 2
+    categories: [TRIDENT]
+    trigger: PROJECTILE_HIT
+    chance: 25
+    chance-per-level: 10
+    cooldown: 10s
+    conflicts: [storm_caller]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "item.trident.thunder:0.5:1.4"
+    particle: ELECTRIC_SPARK
+    conditions:
+      raining: true
+    effect:
+      type: "CHAIN"
+      damage: 3
+      damage-per-level: 2
+      radius: 6
+      radius-per-level: 2
+      targets: 3
+      targets-per-level: 1
+
+  sea_grace:
+    name: "Gracia marina"
+    description:
+      - "<gray>Golpear bajo el agua te otorga"
+      - "<gray><#E9D5FF>Gracia del delfín</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [TRIDENT]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 10s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: NAUTILUS
+    conditions:
+      in-water: true
+    effect:
+      type: "POTION_SELF"
+      potion: "dolphins_grace"
+      amplifier: 1
+      duration: 4
+      duration-per-level: 2
+
+  # ── Arcos y ballestas ──
+
+  explosive_arrow:
+    name: "Flecha explosiva"
+    description:
+      - "<gray>La flecha estalla: <#E9D5FF>%damage%</#E9D5FF> de daño en"
+      - "<gray><#E9D5FF>%radius%</#E9D5FF> bloques (no rompe bloques)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 5s
+    conflicts: [chain_arrow, new_year_fireworks]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.generic.explode:0.4:1.4"
+    particle: EXPLOSION
+    effect:
+      type: "SHOCKWAVE"
+      damage: 3
+      damage-per-level: 1
+      radius: 2
+      radius-per-level: 0.5
+
+  ice_arrow:
+    name: "Flecha de hielo"
+    description:
+      - "<gray>Congela al objetivo durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 20
+    chance-per-level: 10
+    cooldown: 4s
+    conflicts: [fire_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 2
+      seconds-per-level: 1
+
+  fire_arrow:
+    name: "Flecha ígnea"
+    description:
+      - "<gray>Incendia al objetivo <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [ice_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: FLAME
+    effect:
+      type: "IGNITE"
+      seconds: 3
+      seconds-per-level: 1
+
+  bleeding_bolt:
+    name: "Virote sangrante"
+    description:
+      - "<gray>El virote provoca un sangrado de <#E9D5FF>%total%</#E9D5FF>"
+      - "<gray>repartido en <#E9D5FF>%hits%</#E9D5FF> golpes."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 25
+    chance-per-level: 10
+    cooldown: 3s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: "BLEED"
+      damage: 1
+      damage-per-level: 0.5
+      hits: 3
+      hits-per-level: 1
+      interval: 1
+
+  hook_bolt:
+    name: "Virote gancho"
+    description:
+      - "<gray>Atrae al objetivo hacia ti"
+      - "<gray>(fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 6s
+    conflicts: [impact_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CRIT
+    effect:
+      type: "PULL"
+      strength: 1
+      strength-per-level: 0.4
+      lift: 0.25
+
+  impact_arrow:
+    name: "Flecha de impacto"
+    description:
+      - "<gray>Empuja al objetivo (fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [hook_bolt]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "KNOCKBACK"
+      strength: 0.5
+      strength-per-level: 0.3
+      lift: 0.2
+
+  sniper:
+    name: "Francotirador"
+    description:
+      - "<gray>Agachado tus disparos hacen"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: CRIT
+    conditions:
+      sneaking: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 5
+
+  sky_ace:
+    name: "As del cielo"
+    description:
+      - "<gray>Disparar mientras planeas hace"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: CLOUD
+    conditions:
+      gliding: true
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 15
+      percent-per-level: 10
+
+  chain_arrow:
+    name: "Saeta en cadena"
+    description:
+      - "<gray>La flecha rebota a <#E9D5FF>%targets%</#E9D5FF> enemigos en <#E9D5FF>%radius%</#E9D5FF>"
+      - "<gray>bloques y les hace <#E9D5FF>%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [BOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 6s
+    conflicts: [explosive_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: ENCHANTED_HIT
+    effect:
+      type: "CHAIN"
+      damage: 2
+      damage-per-level: 1
+      radius: 5
+      radius-per-level: 1
+      targets: 2
+      targets-per-level: 1
+
+  vampiric_arrow:
+    name: "Flecha vampírica"
+    description:
+      - "<gray>Curas un <#E9D5FF>%percent%%</#E9D5FF> del daño de tus flechas"
+      - "<gray>(máx. <#E9D5FF>%max_hearts% ❤</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [healing_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    effect:
+      type: "HEAL_ON_HIT"
+      percent: 15
+      percent-per-level: 5
+      max-hearts: 1
+      max-hearts-per-level: 0.5
+
+  true_bolt:
+    name: "Rayo certero"
+    description:
+      - "<gray>Tus virotes invocan un rayo de"
+      - "<gray><#E9D5FF>+%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 10
+    chance-per-level: 5
+    cooldown: 8s
+    conflicts: [storm_caller]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "entity.lightning_bolt.thunder:0.5:1.3"
+    particle: ELECTRIC_SPARK
+    effect:
+      type: "LIGHTNING"
+      damage: 4
+      damage-per-level: 2
+
+  lore_thief:
+    name: "Ladrón de saber"
+    description:
+      - "<gray>Roba <#E9D5FF>%points%</#E9D5FF> de experiencia a jugadores"
+      - "<gray>y <#E9D5FF>%mob_points%</#E9D5FF> al acertar a mobs."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 3s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ENCHANT
+    effect:
+      type: "XP_STEAL"
+      points: 2
+      points-per-level: 2
+      mob-points: 1
+      mob-points-per-level: 1
+
+  blinding_bolt:
+    name: "Virote cegador"
+    description:
+      - "<gray>Ciega al objetivo durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 8s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SQUID_INK
+    effect:
+      type: "POTION_TARGET"
+      potion: "blindness"
+      amplifier: 1
+      duration: 2
+      duration-per-level: 1
+
+  levitation_arrow:
+    name: "Flecha de levitación"
+    description:
+      - "<gray>Hace levitar al objetivo (<#E9D5FF>Levitación %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [BOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 8s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: END_ROD
+    effect:
+      type: "POTION_TARGET"
+      potion: "levitation"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 2
+
+  weakening_bolt:
+    name: "Virote debilitante"
+    description:
+      - "<gray>Aplica <#E9D5FF>Debilidad</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 25
+    chance-per-level: 10
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: WITCH
+    effect:
+      type: "POTION_TARGET"
+      potion: "weakness"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 1
+
+  heavy_arrow:
+    name: "Flecha pesada"
+    description:
+      - "<gray>Ralentiza al objetivo (<#E9D5FF>Lentitud %amplifier%</#E9D5FF>)"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [BOW]
+    trigger: PROJECTILE_HIT
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [frost_slow]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: SNOWFLAKE
+    effect:
+      type: "POTION_TARGET"
+      potion: "slowness"
+      amplifier: 1
+      amplifier-per-level: 0.5
+      duration: 2
+      duration-per-level: 1
+
+  withering_arrow:
+    name: "Flecha marchita"
+    description:
+      - "<gray>Marchita al objetivo durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 15
+    chance-per-level: 5
+    cooldown: 4s
+    conflicts: [venom_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SMOKE
+    effect:
+      type: "POTION_TARGET"
+      potion: "wither"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 1
+
+  hunger_arrow:
+    name: "Flecha famélica"
+    description:
+      - "<gray>Provoca <#E9D5FF>Hambre %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 2
+    categories: [BOW]
+    trigger: PROJECTILE_HIT
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "POTION_TARGET"
+      potion: "hunger"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 8
+
+  healing_arrow:
+    name: "Flecha sanadora"
+    description:
+      - "<gray>Acertar te cura <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 20
+    chance-per-level: 10
+    cooldown: 5s
+    conflicts: [vampiric_arrow]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HEART
+    effect:
+      type: "HEAL"
+      hearts: 0.5
+      hearts-per-level: 0.5
+
+  quick_shot:
+    name: "Disparo veloz"
+    description:
+      - "<gray>Acertar te da <#E9D5FF>Velocidad %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 25
+    chance-per-level: 10
+    cooldown: 8s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  dragon_slayer:
+    name: "Matadragones"
+    description:
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño a distancia contra jefes."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [RANGED]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: PORTAL
+    conditions:
+      targets: ["BOSS"]
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 20
+      percent-per-level: 10
+
+  archer_revenge:
+    name: "Venganza del arquero"
+    description:
+      - "<gray>Con menos del <#E9D5FF>%holder_health%%</#E9D5FF> de vida tus"
+      - "<gray>disparos hacen +<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ANGRY_VILLAGER
+    conditions:
+      holder-below-health-percent: 40
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 10
+      percent-per-level: 10
+
+  moon_bolt:
+    name: "Virote lunar"
+    description:
+      - "<gray>De noche tus disparos hacen"
+      - "<gray>+<#E9D5FF>%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [CROSSBOW, BOW]
+    trigger: PROJECTILE_HIT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SOUL
+    conditions:
+      time: "night"
+    effect:
+      type: "DAMAGE_BOOST"
+      percent: 8
+      percent-per-level: 6
+
+  ranged_loot:
+    name: "Botín a distancia"
+    description:
+      - "<gray>Lo que matas con arcos, ballestas o"
+      - "<gray>tridentes va directo a tu inventario."
+    tier: RARE
+    max-level: 1
+    categories: [RANGED]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    conflicts: [telepathy]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      money: 500
+    effect:
+      type: "TELEPATHY"
+      include-exp: true
+
+  keen_eye:
+    name: "Ojo avizor"
+    description:
+      - "<gray>Las muertes a distancia dan"
+      - "<gray><#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: COMMON
+    max-level: 3
+    categories: [RANGED]
+    trigger: KILL
+    chance: 100
+    cooldown: 0s
+    conflicts: [xp_boost, scholar]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: ENCHANT
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.25
+      multiplier-per-level: 0.25
+
+  # ── Armadura: defensa ──
+
+  evasion:
+    name: "Evasión"
+    description:
+      - "<gray>Esquivas parcialmente el golpe y"
+      - "<gray>recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [LEGGINGS, BOOTS]
+    trigger: DEFEND
+    chance: 5
+    chance-per-level: 3
+    cooldown: 5s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    sound: "entity.player.attack.nodamage:0.8:1.4"
+    particle: CLOUD
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 60
+
+  frost_thorns:
+    name: "Espinas de hielo"
+    description:
+      - "<gray>Congela al atacante durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [LEGGINGS]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 5s
+    conflicts: [frost_guard, burning_carapace]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 1
+      seconds-per-level: 1
+
+  burning_carapace:
+    name: "Coraza ardiente"
+    description:
+      - "<gray>Incendia al atacante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 5
+    cooldown: 3s
+    conflicts: [frost_thorns]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: FLAME
+    effect:
+      type: "IGNITE"
+      seconds: 2
+      seconds-per-level: 1
+
+  repulsion:
+    name: "Repulsión"
+    description:
+      - "<gray>Repele al atacante (fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 3s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "KNOCKBACK"
+      strength: 0.6
+      strength-per-level: 0.2
+      lift: 0.25
+
+  lightning_rod:
+    name: "Pararrayos"
+    description:
+      - "<gray>Con lluvia un rayo castiga a quien"
+      - "<gray>te golpee (<#E9D5FF>+%damage%</#E9D5FF> de daño)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [HELMET]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 10
+    cooldown: 10s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ELECTRIC_SPARK
+    conditions:
+      raining: true
+    effect:
+      type: "LIGHTNING"
+      damage: 3
+      damage-per-level: 2
+
+  static_discharge:
+    name: "Descarga estática"
+    description:
+      - "<gray>Al recibir daño una chispa alcanza a <#E9D5FF>%targets%</#E9D5FF>"
+      - "<gray>enemigos en <#E9D5FF>%radius%</#E9D5FF> bloques (<#E9D5FF>%damage%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 10
+    chance-per-level: 5
+    cooldown: 6s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ELECTRIC_SPARK
+    effect:
+      type: "CHAIN"
+      damage: 1.5
+      damage-per-level: 1
+      radius: 4
+      radius-per-level: 1
+      targets: 2
+      targets-per-level: 1
+
+  nova:
+    name: "Nova"
+    description:
+      - "<gray>Por debajo del <#E9D5FF>%holder_health%%</#E9D5FF> de vida liberas una"
+      - "<gray>onda de <#E9D5FF>%damage%</#E9D5FF> de daño en <#E9D5FF>%radius%</#E9D5FF> bloques."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 45s
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "entity.warden.sonic_boom:0.4:1.2"
+    particle: END_ROD
+    conditions:
+      holder-below-health-percent: 30
+    effect:
+      type: "SHOCKWAVE"
+      damage: 4
+      damage-per-level: 2
+      radius: 4
+      radius-per-level: 1
+
+  bloody_spikes:
+    name: "Púas sangrientas"
+    description:
+      - "<gray>El atacante sangra <#E9D5FF>%total%</#E9D5FF> en <#E9D5FF>%hits%</#E9D5FF> golpes."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [LEGGINGS]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 4s
+    conflicts: [spiked_armor]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: "BLEED"
+      damage: 0.5
+      damage-per-level: 0.5
+      hits: 3
+      interval: 1
+
+  toxic_skin:
+    name: "Piel tóxica"
+    description:
+      - "<gray>Envenena al atacante durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 4s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "POTION_TARGET"
+      potion: "poison"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 1
+
+  blinding_aura:
+    name: "Aura cegadora"
+    description:
+      - "<gray>Ciega al atacante durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [HELMET]
+    trigger: DEFEND
+    chance: 10
+    chance-per-level: 5
+    cooldown: 10s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: END_ROD
+    effect:
+      type: "POTION_TARGET"
+      potion: "blindness"
+      amplifier: 1
+      duration: 2
+      duration-per-level: 1
+
+  benevolence:
+    name: "Benevolencia"
+    description:
+      - "<gray>Al recibir un golpe te curas <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 10
+    chance-per-level: 5
+    cooldown: 8s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    effect:
+      type: "HEAL"
+      hearts: 1
+      hearts-per-level: 0.5
+
+  arcane_barrier:
+    name: "Barrera arcana"
+    description:
+      - "<gray>Por debajo del <#E9D5FF>%holder_health%%</#E9D5FF> de vida obtienes"
+      - "<gray><#E9D5FF>Absorción %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 40s
+    conflicts: [last_breath]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ENCHANT
+    conditions:
+      holder-below-health-percent: 50
+    effect:
+      type: "POTION_SELF"
+      potion: "absorption"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 10
+
+  escape:
+    name: "Huida"
+    description:
+      - "<gray>Por debajo del <#E9D5FF>%holder_health%%</#E9D5FF> de vida ganas"
+      - "<gray><#E9D5FF>Velocidad %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [BOOTS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 20s
+    conflicts: [adrenaline]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    conditions:
+      holder-below-health-percent: 30
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 3
+      duration-per-level: 1
+
+  living_forge:
+    name: "Forja viva"
+    description:
+      - "<gray>Al recibir un golpe la pieza recupera"
+      - "<gray><#E9D5FF>%durability%</#E9D5FF> de durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [ARMOR]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [steel_mending]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: WAX_ON
+    effect:
+      type: "REPAIR"
+      durability: 1
+      durability-per-level: 1
+
+  night_mantle:
+    name: "Manto nocturno"
+    description:
+      - "<gray>De noche recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      time: "night"
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 4
+      percent-per-level: 3
+
+  blessing:
+    name: "Bendición"
+    description:
+      - "<gray>Recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño de no-muertos."
+    tier: COMMON
+    max-level: 4
+    categories: [ARMOR]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    conflicts: [arachnophobia, hunter_plate]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      targets: ["UNDEAD"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 3
+      percent-per-level: 2
+
+  arachnophobia:
+    name: "Aracnofobia"
+    description:
+      - "<gray>Recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño de artrópodos."
+    tier: COMMON
+    max-level: 4
+    categories: [ARMOR]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    conflicts: [hunter_plate, blessing]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      targets: ["ARTHROPOD"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 4
+      percent-per-level: 3
+
+  hunter_plate:
+    name: "Coraza de cazador"
+    description:
+      - "<gray>Recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño de monstruos."
+    tier: RARE
+    max-level: 3
+    categories: [ARMOR]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    conflicts: [blessing, arachnophobia]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      targets: ["MONSTER"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 3
+      percent-per-level: 2
+
+  gladiator:
+    name: "Gladiador"
+    description:
+      - "<gray>Recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño de jugadores."
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    conditions:
+      targets: ["PLAYER"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 3
+      percent-per-level: 2
+
+  aegis:
+    name: "Égida"
+    description:
+      - "<gray>Recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño de jefes."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    conditions:
+      targets: ["BOSS"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 10
+      percent-per-level: 5
+
+  last_bastion:
+    name: "Último bastión"
+    description:
+      - "<gray>Con menos del <#E9D5FF>%holder_health%%</#E9D5FF> de vida recibes"
+      - "<gray><#E9D5FF>-%percent%%</#E9D5FF> de daño."
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    conditions:
+      holder-below-health-percent: 25
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 8
+      percent-per-level: 4
+
+  crouching_guard:
+    name: "Guardia agazapada"
+    description:
+      - "<gray>Agachado recibes <#E9D5FF>-%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [LEGGINGS]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      sneaking: true
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 4
+      percent-per-level: 3
+
+  vengeful_spirit:
+    name: "Espíritu vengativo"
+    description:
+      - "<gray>Al recibir daño ganas <#E9D5FF>Fuerza %amplifier%</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [HELMET]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 15s
+    conflicts: [berserk]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ANGRY_VILLAGER
+    effect:
+      type: "POTION_SELF"
+      potion: "strength"
+      amplifier: 1
+      duration: 4
+      duration-per-level: 2
+
+  resolve:
+    name: "Determinación"
+    description:
+      - "<gray>Al recibir un golpe ganas <#E9D5FF>Resistencia %amplifier%</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [HELMET, CHESTPLATE]
+    trigger: DEFEND
+    chance: 10
+    chance-per-level: 5
+    cooldown: 20s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: ENCHANT
+    effect:
+      type: "POTION_SELF"
+      potion: "resistance"
+      amplifier: 1
+      duration: 3
+      duration-per-level: 2
+
+  # ── Armadura: daño ambiental ──
+
+  feather:
+    name: "Pluma"
+    description:
+      - "<gray>Reduce el daño por caída un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 4
+    categories: [BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    conflicts: [seismic_landing]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["FALL"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 10
+      percent-per-level: 8
+
+  seismic_landing:
+    name: "Aterrizaje sísmico"
+    description:
+      - "<gray>Al caer desde altura sacudes el suelo:"
+      - "<gray><#E9D5FF>%damage%</#E9D5FF> de daño en <#E9D5FF>%radius%</#E9D5FF> bloques."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 8s
+    conflicts: [feather]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    sound: "entity.generic.explode:0.5:0.8"
+    particle: EXPLOSION
+    conditions:
+      causes: ["FALL"]
+    effect:
+      type: "SHOCKWAVE"
+      damage: 3
+      damage-per-level: 2
+      radius: 3
+      radius-per-level: 1
+
+  fireproof:
+    name: "Ignífugo"
+    description:
+      - "<gray>Reduce el daño de fuego y lava un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 4
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["FIRE", "FIRE_TICK", "LAVA", "HOT_FLOOR"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 8
+      percent-per-level: 6
+
+  blast_shield:
+    name: "Antiexplosivo"
+    description:
+      - "<gray>Reduce el daño de explosiones un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: RARE
+    max-level: 4
+    categories: [CHESTPLATE, LEGGINGS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      causes: ["BLOCK_EXPLOSION", "ENTITY_EXPLOSION"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 8
+      percent-per-level: 6
+
+  arrow_ward:
+    name: "Antiproyectiles"
+    description:
+      - "<gray>Reduce el daño de proyectiles un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: RARE
+    max-level: 4
+    categories: [CHESTPLATE, HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      causes: ["PROJECTILE"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 8
+      percent-per-level: 6
+
+  grounding:
+    name: "Toma de tierra"
+    description:
+      - "<gray>Reduce el daño de rayos un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [HELMET, BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["LIGHTNING"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 20
+      percent-per-level: 15
+
+  antidote:
+    name: "Antídoto"
+    description:
+      - "<gray>Reduce el daño de veneno y wither"
+      - "<gray>un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: RARE
+    max-level: 3
+    categories: [HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      causes: ["POISON", "WITHER"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 15
+      percent-per-level: 10
+
+  iron_lungs:
+    name: "Pulmones de hierro"
+    description:
+      - "<gray>Reduce el daño por ahogamiento"
+      - "<gray>un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["DROWNING"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 15
+      percent-per-level: 10
+
+  warm_coat:
+    name: "Abrigo"
+    description:
+      - "<gray>Reduce el daño por congelación"
+      - "<gray>(nieve polvo) un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [CHESTPLATE, BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["FREEZE"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 20
+      percent-per-level: 15
+
+  tanned_hide:
+    name: "Piel curtida"
+    description:
+      - "<gray>Reduce el daño de cactus y arbustos"
+      - "<gray>un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [LEGGINGS, BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["CONTACT"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 20
+      percent-per-level: 15
+
+  anti_magic:
+    name: "Antimagia"
+    description:
+      - "<gray>Reduce el daño mágico (pociones,"
+      - "<gray>evocadores, guardianes) un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    conditions:
+      causes: ["MAGIC", "DRAGON_BREATH"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 10
+      percent-per-level: 8
+
+  miner_helmet:
+    name: "Casco de minero"
+    description:
+      - "<gray>Reduce el daño de bloques que caen"
+      - "<gray>y asfixia un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["FALLING_BLOCK", "SUFFOCATION"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 20
+      percent-per-level: 15
+
+  salamander:
+    name: "Salamandra"
+    description:
+      - "<gray>Las llamas te curan <#E9D5FF>%hearts% ❤</#E9D5FF> en vez de herirte."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: HURT
+    chance: 25
+    chance-per-level: 10
+    cooldown: 3s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: FLAME
+    conditions:
+      causes: ["FIRE", "FIRE_TICK", "LAVA"]
+    effect:
+      type: "HEAL"
+      hearts: 0.5
+      hearts-per-level: 0.5
+
+  cushion:
+    name: "Amortiguador aéreo"
+    description:
+      - "<gray>Reduce el daño al chocar contra"
+      - "<gray>paredes planeando un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: COMMON
+    max-level: 3
+    categories: [ELYTRA, HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    conditions:
+      causes: ["FLY_INTO_WALL"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 20
+      percent-per-level: 15
+
+  sonic_dampener:
+    name: "Silenciador sónico"
+    description:
+      - "<gray>Reduce el rugido sónico del Warden"
+      - "<gray>un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: LEGENDARY
+    max-level: 2
+    categories: [HELMET]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    conditions:
+      causes: ["SONIC_BOOM"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 25
+      percent-per-level: 15
+
+  thorn_ward:
+    name: "Anticuerpos"
+    description:
+      - "<gray>Reduce el daño de espinas enemigas"
+      - "<gray>un <#E9D5FF>%percent%%</#E9D5FF>."
+    tier: RARE
+    max-level: 3
+    categories: [LEGGINGS]
+    trigger: HURT
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      causes: ["THORNS"]
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 15
+      percent-per-level: 10
+
+  fall_rebound:
+    name: "Rebote"
+    description:
+      - "<gray>Tras una caída ganas <#E9D5FF>Salto %amplifier%</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [BOOTS]
+    trigger: HURT
+    chance: 100
+    cooldown: 15s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: CLOUD
+    conditions:
+      causes: ["FALL"]
+    effect:
+      type: "POTION_SELF"
+      potion: "jump_boost"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 5
+
+  ashen_skin:
+    name: "Piel de ceniza"
+    description:
+      - "<gray>Al quemarte obtienes <#E9D5FF>Resistencia al fuego</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [LEGGINGS]
+    trigger: HURT
+    chance: 100
+    cooldown: 30s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: WHITE_ASH
+    conditions:
+      causes: ["FIRE", "LAVA"]
+    effect:
+      type: "POTION_SELF"
+      potion: "fire_resistance"
+      amplifier: 1
+      duration: 5
+      duration-per-level: 5
+
+  # ── Armadura: pasivos ──
+
+  gills:
+    name: "Branquias"
+    description:
+      - "<gray>Respiración acuática mientras estás"
+      - "<gray>dentro del agua."
+    tier: COMMON
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [conduit_heart]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      money: 200
+    conditions:
+      in-water: true
+    effect:
+      type: "POTION_SELF"
+      potion: "water_breathing"
+      amplifier: 1
+      duration: 6
+
+  parachute:
+    name: "Paracaídas"
+    description:
+      - "<gray>Mantén agachado para caer lentamente."
+    tier: RARE
+    max-level: 1
+    categories: [BOOTS, ELYTRA]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      money: 500
+    conditions:
+      sneaking: true
+    effect:
+      type: "POTION_SELF"
+      potion: "slow_falling"
+      amplifier: 1
+      duration: 2
+
+  springs:
+    name: "Muelles"
+    description:
+      - "<gray>Salto mejorado permanente"
+      - "<gray>(<#E9D5FF>Salto %amplifier%</#E9D5FF>)."
+    tier: COMMON
+    max-level: 3
+    categories: [BOOTS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "POTION_SELF"
+      potion: "jump_boost"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  fortitude:
+    name: "Fortaleza"
+    description:
+      - "<gray><#E9D5FF>Resistencia %amplifier%</#E9D5FF> permanente mientras"
+      - "<gray>la llevas puesta."
+    tier: EPIC
+    max-level: 2
+    categories: [CHESTPLATE]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    effect:
+      type: "POTION_SELF"
+      potion: "resistance"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  vitality:
+    name: "Vitalidad"
+    description:
+      - "<gray>Aumenta tu vida máxima"
+      - "<gray>(<#E9D5FF>Vida extra %amplifier%</#E9D5FF>)."
+    tier: RARE
+    max-level: 3
+    categories: [CHESTPLATE]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [crown_of_kings]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "POTION_SELF"
+      potion: "health_boost"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 30
+
+  natural_healing:
+    name: "Sanación natural"
+    description:
+      - "<gray>Con menos del <#E9D5FF>%holder_health%%</#E9D5FF> de vida obtienes"
+      - "<gray><#E9D5FF>Regeneración %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [HELMET, CHESTPLATE]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 20s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    conditions:
+      holder-below-health-percent: 50
+    effect:
+      type: "POTION_SELF"
+      potion: "regeneration"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 5
+
+  pantry:
+    name: "Despensa"
+    description:
+      - "<gray>Cada cierto tiempo recuperas <#E9D5FF>%food%</#E9D5FF> de comida"
+      - "<gray>y <#E9D5FF>%saturation%</#E9D5FF> de saturación."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 45s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "FEED"
+      food: 1
+      food-per-level: 1
+      saturation: 1
+      saturation-per-level: 0.5
+
+  dolphin_grace:
+    name: "Gracia del delfín"
+    description:
+      - "<gray>Nadas más rápido mientras estás"
+      - "<gray>en el agua."
+    tier: RARE
+    max-level: 2
+    categories: [BOOTS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      in-water: true
+    effect:
+      type: "POTION_SELF"
+      potion: "dolphins_grace"
+      amplifier: 1
+      duration: 4
+
+  conduit_heart:
+    name: "Corazón del conducto"
+    description:
+      - "<gray><#E9D5FF>Poder del conducto</#E9D5FF> mientras estás"
+      - "<gray>en el agua."
+    tier: EPIC
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [gills]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      money: 1000
+    conditions:
+      in-water: true
+    effect:
+      type: "POTION_SELF"
+      potion: "conduit_power"
+      amplifier: 1
+      duration: 12
+
+  inner_fire:
+    name: "Fuego interior"
+    description:
+      - "<gray><#E9D5FF>Resistencia al fuego</#E9D5FF> permanente"
+      - "<gray>mientras estás en el Nether."
+    tier: RARE
+    max-level: 1
+    categories: [LEGGINGS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [endless_summer]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      money: 500
+    conditions:
+      dimensions: ["NETHER"]
+    effect:
+      type: "POTION_SELF"
+      potion: "fire_resistance"
+      amplifier: 1
+      duration: 12
+
+  clover:
+    name: "Trébol"
+    description:
+      - "<gray><#E9D5FF>Suerte %amplifier%</#E9D5FF> permanente: mejor botín"
+      - "<gray>en cofres y pesca."
+    tier: COMMON
+    max-level: 2
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [sea_fortune]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "POTION_SELF"
+      potion: "luck"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 12
+
+  steel_mending:
+    name: "Remiendo de acero"
+    description:
+      - "<gray>La pieza se repara <#E9D5FF>%durability%</#E9D5FF> de durabilidad"
+      - "<gray>cada <#E9D5FF>%cooldown%</#E9D5FF>."
+    tier: EPIC
+    max-level: 3
+    categories: [ARMOR]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 10s
+    conflicts: [living_forge, regenerating_steel]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    effect:
+      type: "REPAIR"
+      durability: 1
+      durability-per-level: 1
+
+  magnetism:
+    name: "Magnetismo"
+    description:
+      - "<gray>Atraes objetos y experiencia en un"
+      - "<gray>radio de <#E9D5FF>%radius%</#E9D5FF> bloques."
+    tier: RARE
+    max-level: 3
+    categories: [LEGGINGS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [loot_magnet]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "MAGNET"
+      radius: 3
+      radius-per-level: 1.5
+
+  cat_eyes:
+    name: "Ojos de gato"
+    description:
+      - "<gray>Visión nocturna mientras sea de noche."
+    tier: RARE
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [night_vision, pumpkin_king]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      money: 500
+    conditions:
+      time: "night"
+    effect:
+      type: "POTION_SELF"
+      potion: "night_vision"
+      amplifier: 1
+      duration: 30
+
+  storm_runner:
+    name: "Corredor de tormentas"
+    description:
+      - "<gray>Mientras llueve ganas <#E9D5FF>Velocidad %amplifier%</#E9D5FF>."
+    tier: RARE
+    max-level: 2
+    categories: [BOOTS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [swiftness, wind_walker]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      raining: true
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  wind_walker:
+    name: "Caminante del viento"
+    description:
+      - "<gray>En el End ganas <#E9D5FF>Velocidad %amplifier%</#E9D5FF>."
+    tier: EPIC
+    max-level: 2
+    categories: [BOOTS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [swiftness, storm_runner]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    conditions:
+      dimensions: ["THE_END"]
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  stealth:
+    name: "Sigilo"
+    description:
+      - "<gray>Agachado te vuelves invisible."
+    tier: EPIC
+    max-level: 1
+    categories: [LEGGINGS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      money: 1000
+    conditions:
+      sneaking: true
+    effect:
+      type: "POTION_SELF"
+      potion: "invisibility"
+      amplifier: 1
+      duration: 2
+
+  last_breath:
+    name: "Último aliento"
+    description:
+      - "<gray>Por debajo del <#E9D5FF>%holder_health%%</#E9D5FF> de vida obtienes"
+      - "<gray><#E9D5FF>Absorción %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 60s
+    conflicts: [arcane_barrier]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    conditions:
+      holder-below-health-percent: 25
+    effect:
+      type: "POTION_SELF"
+      potion: "absorption"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 15
+
+  glider_mending:
+    name: "Plumas renovadas"
+    description:
+      - "<gray>Los élitros se reparan <#E9D5FF>%durability%</#E9D5FF> de durabilidad"
+      - "<gray>cada <#E9D5FF>%cooldown%</#E9D5FF> mientras planeas."
+    tier: RARE
+    max-level: 3
+    categories: [ELYTRA]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 5s
+    conflicts: [regenerating_steel]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      gliding: true
+    effect:
+      type: "REPAIR"
+      durability: 1
+      durability-per-level: 1
+
+  light_wings:
+    name: "Alas ligeras"
+    description:
+      - "<gray>Los élitros tienen un <#E9D5FF>%chance%%</#E9D5FF> de no"
+      - "<gray>gastar durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [ELYTRA]
+    trigger: DURABILITY
+    chance: 15
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [indestructible]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "DURABILITY_SAVE"
+
+  # ── Escudo ──
+
+  mirror_shield:
+    name: "Escudo espejo"
+    description:
+      - "<gray>Al bloquear devuelve un <#E9D5FF>%percent%%</#E9D5FF> del daño"
+      - "<gray>al atacante."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 30
+    chance-per-level: 10
+    cooldown: 2s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ENCHANTED_HIT
+    effect:
+      type: "REFLECT"
+      percent: 20
+      percent-per-level: 10
+
+  counter_bash:
+    name: "Contragolpe"
+    description:
+      - "<gray>Al bloquear empujas al atacante"
+      - "<gray>(fuerza <#E9D5FF>%strength%</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 30
+    chance-per-level: 10
+    cooldown: 2s
+    conflicts: [repulsor]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: CLOUD
+    effect:
+      type: "KNOCKBACK"
+      strength: 0.7
+      strength-per-level: 0.3
+      lift: 0.3
+
+  glacial_shield:
+    name: "Escudo glacial"
+    description:
+      - "<gray>Al bloquear congelas al atacante"
+      - "<gray>durante <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 10
+    cooldown: 5s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 1
+      seconds-per-level: 1
+
+  bulwark:
+    name: "Baluarte"
+    description:
+      - "<gray>Los golpes que atraviesan el escudo"
+      - "<gray>hacen <#E9D5FF>-%percent%%</#E9D5FF> de daño."
+    tier: RARE
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      blocking: true
+    effect:
+      type: "DAMAGE_REDUCTION"
+      percent: 10
+      percent-per-level: 10
+
+  healing_shield:
+    name: "Escudo sanador"
+    description:
+      - "<gray>Bloquear un golpe te cura <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 20
+    chance-per-level: 10
+    cooldown: 6s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HEART
+    effect:
+      type: "HEAL"
+      hearts: 0.5
+      hearts-per-level: 0.5
+
+  repulsor:
+    name: "Repulsor"
+    description:
+      - "<gray>Al bloquear liberas una onda de <#E9D5FF>%damage%</#E9D5FF>"
+      - "<gray>de daño que aparta a todos en <#E9D5FF>%radius%</#E9D5FF> bloques."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 5
+    cooldown: 8s
+    conflicts: [counter_bash]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SWEEP_ATTACK
+    effect:
+      type: "SHOCKWAVE"
+      damage: 1
+      damage-per-level: 1
+      radius: 3
+      radius-per-level: 1
+
+  eternal_shield:
+    name: "Escudo eterno"
+    description:
+      - "<gray><#E9D5FF>%chance%%</#E9D5FF> de no gastar durabilidad al bloquear."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DURABILITY
+    chance: 20
+    chance-per-level: 15
+    cooldown: 0s
+    conflicts: [indestructible, shield_forge]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "DURABILITY_SAVE"
+
+  thorned_shield:
+    name: "Escudo de púas"
+    description:
+      - "<gray>Quien golpea tu escudo sangra <#E9D5FF>%total%</#E9D5FF>"
+      - "<gray>en <#E9D5FF>%hits%</#E9D5FF> golpes."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 25
+    chance-per-level: 10
+    cooldown: 3s
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: DAMAGE_INDICATOR
+    effect:
+      type: "BLEED"
+      damage: 0.5
+      damage-per-level: 0.5
+      hits: 3
+      interval: 1
+
+  rallying_shield:
+    name: "Escudo de reunión"
+    description:
+      - "<gray>Al bloquear ganas <#E9D5FF>Resistencia %amplifier%</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 15
+    chance-per-level: 10
+    cooldown: 20s
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: ENCHANT
+    effect:
+      type: "POTION_SELF"
+      potion: "resistance"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 4
+
+  shield_forge:
+    name: "Forja del escudo"
+    description:
+      - "<gray>Al bloquear el escudo recupera"
+      - "<gray><#E9D5FF>%durability%</#E9D5FF> de durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [SHIELD]
+    trigger: DEFEND
+    chance: 25
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [eternal_shield]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "REPAIR"
+      durability: 2
+      durability-per-level: 2
+
+  # ── Herramientas ──
+
+  excavation:
+    name: "Excavación"
+    description:
+      - "<gray>Rompe un área de <#E9D5FF>%size%</#E9D5FF> en el plano"
+      - "<gray>que estás mirando."
+    tier: EPIC
+    max-level: 1
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [veinminer, crater, quarryman]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      money: 1000
+    effect:
+      type: "EXCAVATE"
+      radius: 1
+
+  crater:
+    name: "Cráter"
+    description:
+      - "<gray>Rompe un área de <#E9D5FF>%size%</#E9D5FF> (radio <#E9D5FF>%radius%</#E9D5FF>)"
+      - "<gray>en el plano que estás mirando."
+    tier: LEGENDARY
+    max-level: 2
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [veinminer, excavation, quarryman]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    effect:
+      type: "EXCAVATE"
+      radius: 1
+      radius-per-level: 1
+
+  earthmover:
+    name: "Terraplén"
+    description:
+      - "<gray>La pala excava áreas de <#E9D5FF>%size%</#E9D5FF>."
+    tier: RARE
+    max-level: 1
+    categories: [SHOVEL]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [landslide]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      money: 500
+    effect:
+      type: "EXCAVATE"
+      radius: 1
+
+  sower:
+    name: "Sembrador"
+    description:
+      - "<gray>Replanta automáticamente los cultivos"
+      - "<gray>maduros (gasta una semilla del drop)."
+    tier: COMMON
+    max-level: 1
+    categories: [HOE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      money: 200
+    effect:
+      type: "REPLANT"
+
+  bountiful_harvest:
+    name: "Cosecha abundante"
+    description:
+      - "<gray>Los cultivos sueltan <#E9D5FF>%copies%</#E9D5FF> copia(s) extra"
+      - "<gray>de su cosecha."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [HOE]
+    trigger: BLOCK_BREAK
+    chance: 15
+    chance-per-level: 10
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+
+  prospector:
+    name: "Prospector"
+    description:
+      - "<gray>Los minerales sueltan <#E9D5FF>%copies%</#E9D5FF> copia(s) extra."
+      - "<gray>(No duplica bloques colocados.)"
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 8
+    chance-per-level: 4
+    cooldown: 0s
+    conflicts: [auto_smelt, easter_egg]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: WAX_ON
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+
+  sage_miner:
+    name: "Minero sabio"
+    description:
+      - "<gray>Los minerales dan <#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: COMMON
+    max-level: 3
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [xp_boost, scholar]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.25
+      multiplier-per-level: 0.25
+
+  mining_frenzy:
+    name: "Frenesí minero"
+    description:
+      - "<gray>Al minar puedes entrar en frenesí:"
+      - "<gray><#E9D5FF>Prisa %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [PICKAXE, SHOVEL]
+    trigger: BLOCK_BREAK
+    chance: 5
+    chance-per-level: 5
+    cooldown: 20s
+    conflicts: [haste_aura, mole]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    particle: WAX_OFF
+    effect:
+      type: "POTION_SELF"
+      potion: "haste"
+      amplifier: 2
+      amplifier-per-level: 1
+      duration: 8
+
+  tunnel_vision:
+    name: "Visión de túnel"
+    description:
+      - "<gray>Minar te da visión nocturna"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 1
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 20s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      money: 200
+    effect:
+      type: "POTION_SELF"
+      potion: "night_vision"
+      amplifier: 1
+      duration: 30
+
+  auto_forge:
+    name: "Autoforja"
+    description:
+      - "<gray>Al romper bloques la herramienta"
+      - "<gray>recupera <#E9D5FF>%durability%</#E9D5FF> de durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 3
+    categories: [TOOL]
+    trigger: BLOCK_BREAK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 0s
+    conflicts: [regenerating_steel]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "REPAIR"
+      durability: 1
+      durability-per-level: 1
+
+  sturdiness:
+    name: "Robustez"
+    description:
+      - "<gray><#E9D5FF>%chance%%</#E9D5FF> de no gastar durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [TOOL]
+    trigger: DURABILITY
+    chance: 15
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [indestructible]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "DURABILITY_SAVE"
+
+  attraction:
+    name: "Atracción"
+    description:
+      - "<gray>Atrae los drops en <#E9D5FF>%radius%</#E9D5FF> bloques al minar."
+    tier: COMMON
+    max-level: 3
+    categories: [TOOL]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [telepathy]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "MAGNET"
+      radius: 3
+      radius-per-level: 1.5
+
+  snack_break:
+    name: "Merienda"
+    description:
+      - "<gray>A veces al romper bloques recuperas"
+      - "<gray><#E9D5FF>%food%</#E9D5FF> de comida."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [TOOL]
+    trigger: BLOCK_BREAK
+    chance: 2
+    chance-per-level: 1
+    cooldown: 30s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "FEED"
+      food: 2
+      food-per-level: 1
+      saturation: 1
+      saturation-per-level: 1
+
+  breather:
+    name: "Respiro"
+    description:
+      - "<gray>A veces al romper bloques te curas"
+      - "<gray><#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [TOOL]
+    trigger: BLOCK_BREAK
+    chance: 2
+    chance-per-level: 1
+    cooldown: 20s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HEART
+    effect:
+      type: "HEAL"
+      hearts: 1
+      hearts-per-level: 0.5
+
+  landslide:
+    name: "Corrimiento"
+    description:
+      - "<gray>Rompe hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques conectados de"
+      - "<gray>grava, arena, arcilla o alma."
+    tier: RARE
+    max-level: 3
+    categories: [SHOVEL]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [earthmover]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "VEINMINER"
+      max-blocks: 8
+      max-blocks-per-level: 8
+      blocks:
+        - "GRAVEL"
+        - "SAND"
+        - "RED_SAND"
+        - "CLAY"
+        - "SOUL_SAND"
+        - "SOUL_SOIL"
+
+  clearing:
+    name: "Desbroce"
+    description:
+      - "<gray>Rompe hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques de hojas conectados."
+    tier: COMMON
+    max-level: 3
+    categories: [HOE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "VEINMINER"
+      max-blocks: 12
+      max-blocks-per-level: 12
+      blocks:
+        - "*_LEAVES"
+        - "NETHER_WART_BLOCK"
+        - "WARPED_WART_BLOCK"
+
+  icebreaker:
+    name: "Rompehielos"
+    description:
+      - "<gray>Rompe hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques de hielo conectados."
+    tier: COMMON
+    max-level: 3
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "VEINMINER"
+      max-blocks: 8
+      max-blocks-per-level: 8
+      blocks:
+        - "ICE"
+        - "PACKED_ICE"
+        - "BLUE_ICE"
+
+  mycologist:
+    name: "Micólogo"
+    description:
+      - "<gray>Tala setas gigantes enteras"
+      - "<gray>(hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques)."
+    tier: COMMON
+    max-level: 2
+    categories: [AXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [timber]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "VEINMINER"
+      max-blocks: 16
+      max-blocks-per-level: 16
+      blocks:
+        - "MUSHROOM_STEM"
+        - "RED_MUSHROOM_BLOCK"
+        - "BROWN_MUSHROOM_BLOCK"
+        - "SHROOMLIGHT"
+
+  quarryman:
+    name: "Cantero"
+    description:
+      - "<gray>Agachado rompe hasta <#E9D5FF>%max_blocks%</#E9D5FF> bloques de piedra"
+      - "<gray>conectados del mismo tipo."
+    tier: EPIC
+    max-level: 3
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [excavation, crater]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    effect:
+      type: "VEINMINER"
+      max-blocks: 6
+      max-blocks-per-level: 6
+      require-sneak: true
+      blocks:
+        - "STONE"
+        - "DEEPSLATE"
+        - "ANDESITE"
+        - "DIORITE"
+        - "GRANITE"
+        - "TUFF"
+        - "CALCITE"
+
+  gardener:
+    name: "Jardinero"
+    description:
+      - "<gray>La cosecha da <#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: COMMON
+    max-level: 3
+    categories: [HOE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 0s
+    conflicts: [scholar]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.5
+      multiplier-per-level: 0.5
+
+  mole:
+    name: "Topo"
+    description:
+      - "<gray>De noche minar te da <#E9D5FF>Prisa %amplifier%</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [PICKAXE, SHOVEL]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 15s
+    conflicts: [haste_aura, mining_frenzy]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      time: "night"
+    effect:
+      type: "POTION_SELF"
+      potion: "haste"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 10
+
+  nether_explorer:
+    name: "Explorador del Nether"
+    description:
+      - "<gray>Minar en el Nether te da resistencia"
+      - "<gray>al fuego durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 1
+    categories: [PICKAXE]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 30s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      money: 500
+    conditions:
+      dimensions: ["NETHER"]
+    effect:
+      type: "POTION_SELF"
+      potion: "fire_resistance"
+      amplifier: 1
+      duration: 20
+
+  aqua_miner:
+    name: "Minero acuático"
+    description:
+      - "<gray>Minar bajo el agua te da <#E9D5FF>Poder del conducto</#E9D5FF>"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: RARE
+    max-level: 2
+    categories: [PICKAXE, SHOVEL]
+    trigger: BLOCK_BREAK
+    chance: 100
+    cooldown: 10s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      in-water: true
+    effect:
+      type: "POTION_SELF"
+      potion: "conduit_power"
+      amplifier: 1
+      duration: 8
+      duration-per-level: 4
+
+  lumber_wisdom:
+    name: "Sabiduría del bosque"
+    description:
+      - "<gray>A veces talar te da <#E9D5FF>Velocidad</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [AXE]
+    trigger: BLOCK_BREAK
+    chance: 1
+    chance-per-level: 1
+    cooldown: 30s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "POTION_SELF"
+      potion: "speed"
+      amplifier: 1
+      duration: 10
+
+  # ── Caña de pescar ──
+
+  master_angler:
+    name: "Pescador experto"
+    description:
+      - "<gray>La pesca da <#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: COMMON
+    max-level: 3
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 0s
+    conflicts: [rain_fisher, scholar]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.5
+      multiplier-per-level: 0.5
+
+  abundant_net:
+    name: "Red abundante"
+    description:
+      - "<gray>Al pescar obtienes <#E9D5FF>%copies%</#E9D5FF> copia(s) extra"
+      - "<gray>de la captura."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 15
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [night_fisher]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: SPLASH
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+
+  telepathic_hook:
+    name: "Anzuelo telepático"
+    description:
+      - "<gray>Las capturas y su experiencia van"
+      - "<gray>directas a tu inventario."
+    tier: COMMON
+    max-level: 1
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      money: 200
+    effect:
+      type: "TELEPATHY"
+      include-exp: true
+
+  rain_fisher:
+    name: "Pescador de lluvia"
+    description:
+      - "<gray>Mientras llueve la pesca da"
+      - "<gray><#E9D5FF>x%multiplier%</#E9D5FF> de experiencia."
+    tier: RARE
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 0s
+    conflicts: [master_angler]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      raining: true
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 2
+      multiplier-per-level: 0.5
+
+  sea_snack:
+    name: "Merienda marina"
+    description:
+      - "<gray>Cada captura te da <#E9D5FF>%food%</#E9D5FF> de comida."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 50
+    chance-per-level: 25
+    cooldown: 0s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "FEED"
+      food: 1
+      food-per-level: 1
+      saturation: 1
+      saturation-per-level: 0.5
+
+  sea_calm:
+    name: "Calma del mar"
+    description:
+      - "<gray>Cada captura te cura <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 3
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 5s
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    particle: HEART
+    effect:
+      type: "HEAL"
+      hearts: 0.5
+      hearts-per-level: 0.5
+
+  sea_fortune:
+    name: "Fortuna marina"
+    description:
+      - "<gray>Pescar te da <#E9D5FF>Suerte %amplifier%</#E9D5FF> durante <#E9D5FF>%duration%s</#E9D5FF>,"
+      - "<gray>mejorando los tesoros."
+    tier: RARE
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 0s
+    conflicts: [clover]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "POTION_SELF"
+      potion: "luck"
+      amplifier: 1
+      amplifier-per-level: 1
+      duration: 60
+
+  eternal_line:
+    name: "Sedal eterno"
+    description:
+      - "<gray><#E9D5FF>%chance%%</#E9D5FF> de no gastar durabilidad."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: COMMON
+    max-level: 3
+    categories: [FISHING_ROD]
+    trigger: DURABILITY
+    chance: 20
+    chance-per-level: 15
+    cooldown: 0s
+    conflicts: [indestructible, line_mending]
+    obtainable: true
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "DURABILITY_SAVE"
+
+  line_mending:
+    name: "Sedal renovado"
+    description:
+      - "<gray>La caña en la mano se repara"
+      - "<gray><#E9D5FF>%durability%</#E9D5FF> cada <#E9D5FF>%cooldown%</#E9D5FF>."
+    tier: RARE
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 20s
+    conflicts: [eternal_line, regenerating_steel]
+    obtainable: true
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "REPAIR"
+      durability: 1
+      durability-per-level: 1
+
+  night_fisher:
+    name: "Pescador nocturno"
+    description:
+      - "<gray>De noche, <#E9D5FF>%chance%%</#E9D5FF> de pescar <#E9D5FF>%copies%</#E9D5FF>"
+      - "<gray>copia(s) extra."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: RARE
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 10
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [abundant_net]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    conditions:
+      time: "night"
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+
+  swift_current:
+    name: "Corriente veloz"
+    description:
+      - "<gray>Tras pescar nadas más rápido"
+      - "<gray>durante <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: COMMON
+    max-level: 2
+    categories: [FISHING_ROD]
+    trigger: FISH
+    chance: 100
+    cooldown: 20s
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 5
+      xp-levels-per-level: 2
+      money: 200
+      money-per-level: 100
+    effect:
+      type: "POTION_SELF"
+      potion: "dolphins_grace"
+      amplifier: 1
+      duration: 5
+      duration-per-level: 5
+
+  # ── Universales ──
+
+  indestructible:
+    name: "Indestructible"
+    description:
+      - "<gray><#E9D5FF>%chance%%</#E9D5FF> de no gastar durabilidad"
+      - "<gray>en cualquier objeto."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: EPIC
+    max-level: 3
+    categories: [ALL]
+    trigger: DURABILITY
+    chance: 20
+    chance-per-level: 15
+    cooldown: 0s
+    conflicts: [light_wings, eternal_shield, sturdiness, eternal_line]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    effect:
+      type: "DURABILITY_SAVE"
+
+  regenerating_steel:
+    name: "Acero regenerativo"
+    description:
+      - "<gray>El objeto equipado se repara <#E9D5FF>%durability%</#E9D5FF>"
+      - "<gray>de durabilidad cada <#E9D5FF>%cooldown%</#E9D5FF>."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [ALL]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 15s
+    conflicts: [steel_mending, line_mending, glider_mending, auto_forge]
+    obtainable: true
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    effect:
+      type: "REPAIR"
+      durability: 2
+      durability-per-level: 2
+
+  scholar:
+    name: "Erudito"
+    description:
+      - "<gray><#E9D5FF>x%multiplier%</#E9D5FF> de experiencia al matar, minar"
+      - "<gray>o pescar."
+    tier: RARE
+    max-level: 3
+    categories: [WEAPON, TOOL, FISHING_ROD]
+    trigger: [KILL, BLOCK_BREAK, FISH]
+    chance: 100
+    cooldown: 0s
+    conflicts: [xp_boost, wisdom, sage_miner, master_angler, keen_eye, gardener, anniversary]
+    obtainable: true
+    notify: false
+    cost:
+      xp-levels: 8
+      xp-levels-per-level: 4
+      money: 500
+      money-per-level: 250
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.2
+      multiplier-per-level: 0.2
+
+  # ── Especiales y eventos ──
+
+  halloween_dread:
+    name: "Pavor de Halloween"
+    description:
+      - "<#F97316>Evento de Halloween.</#F97316>"
+      - "<gray>Sume al objetivo en oscuridad <#E9D5FF>%duration%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 20
+    chance-per-level: 10
+    cooldown: 10s
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: SOUL_FIRE_FLAME
+    effect:
+      type: "POTION_TARGET"
+      potion: "darkness"
+      amplifier: 1
+      duration: 4
+      duration-per-level: 2
+
+  pumpkin_king:
+    name: "Rey calabaza"
+    description:
+      - "<#F97316>Evento de Halloween.</#F97316>"
+      - "<gray>Visión nocturna permanente."
+    tier: LEGENDARY
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [night_vision, cat_eyes]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      money: 2500
+    effect:
+      type: "POTION_SELF"
+      potion: "night_vision"
+      amplifier: 1
+      duration: 30
+
+  winter_frost:
+    name: "Escarcha invernal"
+    description:
+      - "<#7DD3FC>Evento de invierno.</#7DD3FC>"
+      - "<gray>Congela al objetivo <#E9D5FF>%seconds%s</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON, RANGED]
+    trigger: [ATTACK, PROJECTILE_HIT]
+    chance: 20
+    chance-per-level: 10
+    cooldown: 6s
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: SNOWFLAKE
+    effect:
+      type: "FREEZE"
+      seconds: 3
+      seconds-per-level: 1
+
+  gift_bringer:
+    name: "Portador de regalos"
+    description:
+      - "<#7DD3FC>Evento de invierno.</#7DD3FC>"
+      - "<gray>Los mobs sueltan <#E9D5FF>%copies%</#E9D5FF> copia(s) extra."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: LEGENDARY
+    max-level: 2
+    categories: [WEAPON]
+    trigger: KILL
+    chance: 25
+    chance-per-level: 15
+    cooldown: 0s
+    conflicts: [plunderer]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: HAPPY_VILLAGER
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+      copies-per-level: 1
+
+  new_year_fireworks:
+    name: "Fuegos de Año Nuevo"
+    description:
+      - "<#FACC15>Evento de Año Nuevo.</#FACC15>"
+      - "<gray>Las flechas estallan (<#E9D5FF>%damage%</#E9D5FF> en <#E9D5FF>%radius%</#E9D5FF> bloques)."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 2
+    categories: [BOW, CROSSBOW]
+    trigger: PROJECTILE_HIT
+    chance: 20
+    chance-per-level: 10
+    cooldown: 6s
+    conflicts: [explosive_arrow]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: FIREWORK
+    effect:
+      type: "SHOCKWAVE"
+      damage: 2
+      damage-per-level: 1
+      radius: 3
+      radius-per-level: 1
+
+  valentine_heart:
+    name: "Corazón de San Valentín"
+    description:
+      - "<#F472B6>Evento de San Valentín.</#F472B6>"
+      - "<gray>Curas un <#E9D5FF>%percent%%</#E9D5FF> del daño (máx. <#E9D5FF>%max_hearts% ❤</#E9D5FF>)."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [SWORD]
+    trigger: ATTACK
+    chance: 30
+    chance-per-level: 10
+    cooldown: 0s
+    conflicts: [lifesteal]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: HEART
+    effect:
+      type: "HEAL_ON_HIT"
+      percent: 20
+      percent-per-level: 5
+      max-hearts: 2
+      max-hearts-per-level: 1
+
+  easter_egg:
+    name: "Huevo de Pascua"
+    description:
+      - "<#86EFAC>Evento de Pascua.</#86EFAC>"
+      - "<gray>Los bloques sueltan <#E9D5FF>%copies%</#E9D5FF> copia(s) extra."
+      - "<dark_gray>Probabilidad: %chance%%"
+    tier: LEGENDARY
+    max-level: 2
+    categories: [TOOL]
+    trigger: BLOCK_BREAK
+    chance: 5
+    chance-per-level: 5
+    cooldown: 0s
+    conflicts: [prospector]
+    obtainable: false
+    notify: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    effect:
+      type: "MULTIPLY_DROPS"
+      copies: 1
+      copies-per-level: 1
+
+  anniversary:
+    name: "Aniversario"
+    description:
+      - "<#C084FC>Aniversario del servidor.</#C084FC>"
+      - "<gray><#E9D5FF>x%multiplier%</#E9D5FF> de experiencia en todo."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON, TOOL, FISHING_ROD]
+    trigger: [KILL, BLOCK_BREAK, FISH]
+    chance: 100
+    cooldown: 0s
+    conflicts: [scholar, xp_boost]
+    obtainable: false
+    notify: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    effect:
+      type: "XP_MULTIPLIER"
+      multiplier: 1.5
+      multiplier-per-level: 0.5
+
+  endless_summer:
+    name: "Verano eterno"
+    description:
+      - "<#FACC15>Evento de verano.</#FACC15>"
+      - "<gray>Resistencia al fuego permanente."
+    tier: LEGENDARY
+    max-level: 1
+    categories: [LEGGINGS]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [inner_fire]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      money: 2500
+    effect:
+      type: "POTION_SELF"
+      potion: "fire_resistance"
+      amplifier: 1
+      duration: 12
+
+  village_hero:
+    name: "Héroe de la aldea"
+    description:
+      - "<#86EFAC>Recompensa de incursión.</#86EFAC>"
+      - "<gray>Descuentos permanentes con aldeanos."
+    tier: LEGENDARY
+    max-level: 1
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    obtainable: false
+    cost:
+      xp-levels: 20
+      money: 2500
+    effect:
+      type: "POTION_SELF"
+      potion: "hero_of_the_village"
+      amplifier: 1
+      duration: 30
+
+  void_scepter:
+    name: "Cetro del vacío"
+    description:
+      - "<#A855F7>Reliquia del End.</#A855F7>"
+      - "<gray>Atrae al objetivo con fuerza <#E9D5FF>%strength%</#E9D5FF>."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [SWORD, MACE]
+    trigger: ATTACK
+    chance: 15
+    chance-per-level: 5
+    cooldown: 6s
+    conflicts: [grappling]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: REVERSE_PORTAL
+    effect:
+      type: "PULL"
+      strength: 1.2
+      strength-per-level: 0.4
+      lift: 0.3
+
+  immortal:
+    name: "Inmortal"
+    description:
+      - "<#A855F7>Recompensa de temporada.</#A855F7>"
+      - "<gray>Evita la muerte y te deja con <#E9D5FF>%hearts% ❤</#E9D5FF>."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 1
+    categories: [CHESTPLATE]
+    trigger: FATAL
+    chance: 100
+    cooldown: 30m
+    conflicts: [phoenix_save, lesser_phoenix]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      money: 2500
+    sound: "item.totem.use:0.8:1.2"
+    particle: TOTEM_OF_UNDYING
+    effect:
+      type: "PHOENIX"
+      hearts: 10
+      effects:
+        - "regeneration:3:10"
+        - "resistance:2:10"
+        - "absorption:3:20"
+
+  lesser_phoenix:
+    name: "Fénix menor"
+    description:
+      - "<gray>Evita un golpe mortal y te deja con"
+      - "<gray><#E9D5FF>%hearts% ❤</#E9D5FF> y regeneración."
+      - "<dark_gray>Cooldown: %cooldown%"
+    tier: EPIC
+    max-level: 2
+    categories: [CHESTPLATE]
+    trigger: FATAL
+    chance: 100
+    cooldown: 20m
+    conflicts: [phoenix_save, immortal]
+    obtainable: true
+    cost:
+      xp-levels: 12
+      xp-levels-per-level: 5
+      money: 1000
+      money-per-level: 500
+    particle: TOTEM_OF_UNDYING
+    effect:
+      type: "PHOENIX"
+      hearts: 2
+      hearts-per-level: 1
+      effects:
+        - "regeneration:1:5"
+
+  divine_wrath:
+    name: "Ira divina"
+    description:
+      - "<#FACC15>Solo administradores.</#FACC15>"
+      - "<gray>Rayos de <#E9D5FF>+%damage%</#E9D5FF> de daño."
+      - "<dark_gray>Probabilidad: %chance%% · Cooldown: %cooldown%"
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 10
+    chance-per-level: 5
+    cooldown: 5s
+    conflicts: [lightning_strike, storm_wrath]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: ELECTRIC_SPARK
+    effect:
+      type: "LIGHTNING"
+      damage: 6
+      damage-per-level: 3
+
+  eternal_flame:
+    name: "Llama eterna"
+    description:
+      - "<#F97316>Reliquia del Nether.</#F97316>"
+      - "<gray>Cada golpe incendia <#E9D5FF>%seconds%s</#E9D5FF>."
+    tier: LEGENDARY
+    max-level: 3
+    categories: [WEAPON]
+    trigger: ATTACK
+    chance: 100
+    cooldown: 0s
+    conflicts: [blaze_edge, ember, infernal, frost_touch]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    particle: SOUL_FIRE_FLAME
+    effect:
+      type: "IGNITE"
+      seconds: 4
+      seconds-per-level: 2
+
+  crown_of_kings:
+    name: "Corona de reyes"
+    description:
+      - "<#FACC15>Recompensa del torneo.</#FACC15>"
+      - "<gray><#E9D5FF>Vida extra %amplifier%</#E9D5FF> permanente."
+    tier: LEGENDARY
+    max-level: 2
+    categories: [HELMET]
+    trigger: PASSIVE
+    chance: 100
+    cooldown: 0s
+    conflicts: [vitality]
+    obtainable: false
+    cost:
+      xp-levels: 20
+      xp-levels-per-level: 8
+      money: 2500
+      money-per-level: 1500
+    effect:
+      type: "POTION_SELF"
+      potion: "health_boost"
+      amplifier: 2
+      amplifier-per-level: 1
+      duration: 30

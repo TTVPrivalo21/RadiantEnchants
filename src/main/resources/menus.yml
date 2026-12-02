@@ -1,0 +1,290 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                   RadiantEnchants · menus.yml                  ║
+# ╚══════════════════════════════════════════════════════════════╝
+# Textos e iconos de todas las GUIs (MiniMessage). Cada botón: material, name y lore con %placeholders%.
+# En las entradas de encantamientos una línea "%description%" se sustituye por la descripción de enchants.yml.
+
+# Cristal del borde de todas las GUIs.
+filler: PURPLE_STAINED_GLASS_PANE
+
+titles:
+  enchant: "<#A855F7><bold>✦ Encantar</bold></#A855F7> <dark_gray>%page%/%pages%"
+  books: "<#A855F7><bold>✦ Aplicar libros</bold></#A855F7>"
+  disenchant: "<#A855F7><bold>✦ Desencantar</bold></#A855F7>"
+  admin: "<#A855F7><bold>✦ RadiantEnchants</bold></#A855F7> <dark_gray>admin"
+  admin-catalog: "<#A855F7><bold>✦ Catálogo</bold></#A855F7> <dark_gray>%page%/%pages%"
+  inspect: "<#A855F7><bold>✦ Inspeccionar ítem</bold></#A855F7>"
+  options: "<#A855F7><bold>✦ Opciones globales</bold></#A855F7>"
+
+values:
+  "on": "<green>Activado</green>"
+  "off": "<red>Desactivado</red>"
+
+# Líneas de estado que se añaden a los iconos.
+status:
+  cost: "<gray>Coste: <#C084FC>%levels% niveles</#C084FC>%money%"
+  cost-money: " <gray>+ <#C084FC>%money%</#C084FC>"
+  economy-off: "<dark_gray>economía desactivada"
+  apply: "<#A855F7>▶ Clic izquierdo:</#A855F7> <#E9D5FF>aplicar %color%%name% %level%"
+  buy-book: "<#C084FC>▶ Clic derecho:</#C084FC> <#E9D5FF>comprar libro de nivel %level%"
+  maxed: "<#FBBF24>✔ Tu ítem ya está al nivel máximo"
+  incompatible: "<red>✖ No es compatible con tu ítem"
+  conflict: "<red>✖ Incompatible con %conflict%"
+  limit: "<red>✖ Tu ítem alcanzó el límite de encantamientos"
+  locked: "<red>✖ No tienes permiso para este encantamiento"
+  no-item: "<gray>Sujeta un ítem compatible para aplicarlo"
+  filter-all: "<#E9D5FF>Todas"
+  vanilla-item: "<gray>vanilla"
+  radiantitems-item: "<#C084FC>RadiantItems</#C084FC> <dark_gray>(%id%)"
+  book-apply: "<#A855F7>▶ Clic:</#A855F7> <#E9D5FF>aplicar al ítem de tu mano (%success%% de éxito)"
+  book-cannot: "<red>✖ No se puede aplicar al ítem de tu mano"
+  result-lost: "<red>se pierde"
+  requirement-book: "un libro vacío"
+  requirement-scroll: "un pergamino de extracción"
+  requirement-none: "nada"
+  requirement-ok: "<green>✔ Lo tienes"
+  requirement-missing: "<red>✖ No lo tienes"
+
+items:
+  previous:
+    material: ARROW
+    name: "<#C084FC>« Página anterior"
+    lore: ["<gray>Página %page% de %pages%"]
+  next:
+    material: ARROW
+    name: "<#C084FC>Página siguiente »"
+    lore: ["<gray>Página %page% de %pages%"]
+  close:
+    material: BARRIER
+    name: "<red>Cerrar"
+    lore: []
+  back:
+    material: SPECTRAL_ARROW
+    name: "<#C084FC>Volver"
+    lore: []
+  hand-empty:
+    material: BARRIER
+    name: "<#E9D5FF>No tienes nada en la mano"
+    lore:
+      - "<gray>Sujeta el ítem que quieres encantar"
+      - "<gray>y vuelve a abrir este menú."
+  # Líneas añadidas al ítem de tu mano (arriba de las GUIs).
+  hand-item:
+    lore:
+      - ""
+      - "<#A855F7>✦ Ítem a encantar"
+      - "<gray>Encantamientos: <#E9D5FF>%count%/%limit%"
+      - "<gray>Tipo: <#E9D5FF>%categories%</#E9D5FF> <dark_gray>·</dark_gray> %radiantitems%"
+  hand-invalid:
+    lore:
+      - ""
+      - "<red>✖ Este ítem no acepta encantamientos personalizados"
+      - "<gray>(o es un montón: sujeta solo una unidad)"
+  filter:
+    material: HOPPER
+    name: "<#C084FC>Filtrar por rareza"
+    lore:
+      - "<gray>Mostrando: %filter%"
+      - "<dark_gray>Clic para cambiar"
+  player-info:
+    material: EXPERIENCE_BOTTLE
+    name: "<#C084FC>Tus recursos"
+    lore:
+      - "<gray>Niveles: <#E9D5FF>%levels%"
+      - "<gray>Dinero: <#E9D5FF>%money%"
+  books-button:
+    material: ENCHANTED_BOOK
+    name: "<#C084FC>Aplicar libros"
+    lore:
+      - "<gray>Tienes <#E9D5FF>%books%</#E9D5FF> libro(s) personalizado(s)."
+      - "<dark_gray>También puedes arrastrarlos sobre el ítem."
+  disenchant-button:
+    material: GRINDSTONE
+    name: "<#C084FC>Desencantar"
+    lore: ["<gray>Extrae encantamientos a libros."]
+  table-button:
+    material: ENCHANTING_TABLE
+    name: "<#C084FC>Mesa de encantamientos"
+    lore: ["<gray>Vuelve a la mesa."]
+  no-books:
+    material: BOOK
+    name: "<#E9D5FF>No tienes libros personalizados"
+    lore:
+      - "<gray>Cómpralos con clic derecho en la mesa"
+      - "<gray>o extráelos con /disenchant."
+  no-enchants:
+    material: BOOK
+    name: "<#E9D5FF>Sin encantamientos personalizados"
+    lore: ["<gray>El ítem de tu mano no tiene ninguno."]
+  requirement:
+    material: BOOK
+    name: "<#C084FC>Requisito de extracción"
+    lore:
+      - "<gray>Cada extracción consume: <#E9D5FF>%requirement%"
+      - "%state%"
+      - "<gray>Coste: <#E9D5FF>%cost% niveles"
+      - "<gray>Niveles que se pierden: <#E9D5FF>%loss%"
+  # Entrada de la mesa de encantamientos (material para compatibles / locked-material para el resto).
+  enchant-entry:
+    material: ENCHANTED_BOOK
+    locked-material: BOOK
+    name: "%color%%name%"
+    lore:
+      - "<gray>Rareza: %tier_color%%tier%"
+      - "%description%"
+      - ""
+      - "<gray>Nivel actual: <#E9D5FF>%current%</#E9D5FF> <dark_gray>→</dark_gray> <gray>siguiente: <#E9D5FF>%level%</#E9D5FF> <dark_gray>(máx. %max%)"
+      - "<gray>Activación: <#E9D5FF>%chance%%</#E9D5FF> <dark_gray>·</dark_gray> <gray>Cooldown: <#E9D5FF>%cooldown%"
+      - "<gray>Ítems: <#E9D5FF>%categories%"
+  disenchant-entry:
+    material: ENCHANTED_BOOK
+    name: "%color%%name% %level%"
+    lore:
+      - "%description%"
+      - ""
+      - "<gray>Resultado: <#E9D5FF>%result%"
+      - "<gray>Coste: <#E9D5FF>%cost% niveles</#E9D5FF> <dark_gray>·</dark_gray> <gray>Reembolso: <#E9D5FF>%refund% niveles"
+      - "<gray>Riesgo de romper el ítem: <#E9D5FF>%break%%"
+      - ""
+      - "<#A855F7>▶ Clic:</#A855F7> <#E9D5FF>extraer a un libro"
+  # ── administración ──
+  admin-catalog:
+    material: ENCHANTED_BOOK
+    name: "<#C084FC>Catálogo y libros"
+    lore:
+      - "<gray>%count% encantamientos cargados."
+      - "<gray>Da libros, fuerza niveles y prueba efectos."
+  admin-inspect:
+    material: SPYGLASS
+    name: "<#C084FC>Inspeccionar ítem en mano"
+    lore:
+      - "<gray>Ver y editar sus encantamientos (PDC),"
+      - "<gray>incluidos los que ya no existen."
+  admin-test-on:
+    material: LIME_DYE
+    name: "<#C084FC>Modo prueba: %state%"
+    lore:
+      - "<gray>100% de activación y sin cooldowns"
+      - "<gray>para ti. Clic para desactivar."
+  admin-test-off:
+    material: GRAY_DYE
+    name: "<#C084FC>Modo prueba: %state%"
+    lore:
+      - "<gray>100% de activación y sin cooldowns"
+      - "<gray>para ti. Clic para activar."
+  admin-info:
+    material: NETHER_STAR
+    name: "<#A855F7><bold>RadiantEnchants %version%"
+    lore:
+      - "<gray>Encantamientos: <#E9D5FF>%enchants%"
+      - "<gray>RadiantItems: %radiantitems%"
+      - "<gray>Vault: %vault%"
+      - "<gray>PlaceholderAPI: %papi%"
+  admin-reload:
+    material: REPEATER
+    name: "<#C084FC>Recargar configuración"
+    lore: ["<gray>config.yml, enchants.yml y menus.yml."]
+  admin-options:
+    material: COMPARATOR
+    name: "<#C084FC>Opciones globales"
+    lore: ["<gray>Activa o ajusta opciones sin editar archivos."]
+  admin-scrolls:
+    material: PAPER
+    name: "<#C084FC>Pergaminos de extracción"
+    lore: ["<gray>Recibe 16 pergaminos."]
+  admin-entry:
+    material: ENCHANTED_BOOK
+    name: "%color%%name% <dark_gray>(%id%)"
+    lore:
+      - "<gray>Rareza: %tier_color%%tier%</gray> <dark_gray>·</dark_gray> <gray>máx. <#E9D5FF>%max%"
+      - "%description%"
+      - ""
+      - "<gray>Trigger: <#E9D5FF>%triggers%</#E9D5FF> <dark_gray>·</dark_gray> <gray>Efecto: <#E9D5FF>%effect%"
+      - "<gray>Ítems: <#E9D5FF>%categories%"
+      - "<gray>En la mesa: %obtainable%"
+      - ""
+      - "<#A855F7>Izquierdo:</#A855F7> <gray>libro nivel máximo (100%)"
+      - "<#A855F7>Derecho:</#A855F7> <gray>libro nivel I (100%)"
+      - "<#A855F7>Shift + izquierdo:</#A855F7> <gray>forzar nivel máximo en tu mano"
+      - "<#A855F7>Shift + derecho:</#A855F7> <gray>activar el efecto ahora"
+  inspect-entry:
+    material: ENCHANTED_BOOK
+    name: "%color%%name% %stored%"
+    lore:
+      - "<gray>ID: <#E9D5FF>%id%</#E9D5FF> <dark_gray>·</dark_gray> <gray>máx. <#E9D5FF>%max%"
+      - "<gray>Activación: <#E9D5FF>%chance%%</#E9D5FF> <dark_gray>·</dark_gray> <gray>Cooldown restante: <#E9D5FF>%cooldown_left%"
+      - ""
+      - "<#A855F7>Izquierdo:</#A855F7> <gray>+1 nivel · <#A855F7>Derecho:</#A855F7> <gray>-1 nivel"
+      - "<#A855F7>Shift + izquierdo:</#A855F7> <gray>activar el efecto"
+      - "<#A855F7>Shift + derecho:</#A855F7> <gray>eliminar"
+  inspect-unknown:
+    material: BARRIER
+    name: "<red>%id% <dark_gray>(nivel %level%)"
+    lore:
+      - "<gray>Este encantamiento ya no está en enchants.yml."
+      - "<#A855F7>Shift + derecho:</#A855F7> <gray>eliminar del ítem"
+  # ── opciones globales (%value% = valor actual, %path% = clave de config.yml) ──
+  opt-effects:
+    material: NETHER_STAR
+    name: "<#C084FC>Efectos activos: %value%"
+    lore: ["<gray>Interruptor global de todos los encantamientos.", "<dark_gray>%path%"]
+  opt-actionbar:
+    material: NAME_TAG
+    name: "<#C084FC>Aviso en action bar: %value%"
+    lore: ["<gray>Mensaje al activarse un encantamiento.", "<dark_gray>%path%"]
+  opt-particles:
+    material: BLAZE_POWDER
+    name: "<#C084FC>Partículas: %value%"
+    lore: ["<gray>Partículas al activarse.", "<dark_gray>%path%"]
+  opt-economy:
+    material: GOLD_INGOT
+    name: "<#C084FC>Costes con Vault: %value%"
+    lore: ["<gray>Cobrar dinero además de niveles.", "<dark_gray>%path%"]
+  opt-drag-drop:
+    material: ENCHANTED_BOOK
+    name: "<#C084FC>Arrastrar libros: %value%"
+    lore: ["<gray>Aplicar libros soltándolos sobre el ítem.", "<dark_gray>%path%"]
+  opt-combine:
+    material: ANVIL
+    name: "<#C084FC>Combinar niveles iguales: %value%"
+    lore: ["<gray>Libro II sobre ítem II = nivel III.", "<dark_gray>%path%"]
+  opt-permission:
+    material: TRIPWIRE_HOOK
+    name: "<#C084FC>Permiso por encantamiento: %value%"
+    lore: ["<gray>Exigir radiantenchants.enchant.<id>.", "<dark_gray>%path%"]
+  opt-radiantitems:
+    material: AMETHYST_SHARD
+    name: "<#C084FC>Ítems de RadiantItems: %value%"
+    lore: ["<gray>Permitir encantar ítems de RadiantItems.", "<dark_gray>%path%"]
+  opt-glint:
+    material: GLOWSTONE_DUST
+    name: "<#C084FC>Brillo en ítems: %value%"
+    lore: ["<gray>Brillo en ítems con encantamientos personalizados.", "<dark_gray>%path%"]
+  opt-table-sneak:
+    material: ENCHANTING_TABLE
+    name: "<#C084FC>Mesa con shift: %value%"
+    lore: ["<gray>Agacharse para abrir la mesa personalizada.", "<dark_gray>%path%"]
+  opt-require:
+    material: BOOK
+    name: "<#C084FC>Extracción consume: <#E9D5FF>%value%"
+    lore: ["<gray>book · scroll · none", "<gray>Izquierdo/derecho para cambiar.", "<dark_gray>%path%"]
+  opt-max-enchants:
+    material: BOOKSHELF
+    name: "<#C084FC>Máx. encantamientos por ítem: <#E9D5FF>%value%"
+    lore: ["<gray>0 = sin límite.", "<gray>Izquierdo +1 · derecho -1", "<dark_gray>%path%"]
+  opt-level-loss:
+    material: GRINDSTONE
+    name: "<#C084FC>Niveles perdidos al extraer: <#E9D5FF>%value%"
+    lore: ["<gray>Izquierdo +1 · derecho -1", "<dark_gray>%path%"]
+  opt-refund:
+    material: EXPERIENCE_BOTTLE
+    name: "<#C084FC>Reembolso al extraer: <#E9D5FF>%value%%"
+    lore: ["<gray>Izquierdo +10 · derecho -10", "<dark_gray>%path%"]
+  opt-break:
+    material: DAMAGED_ANVIL
+    name: "<#C084FC>Riesgo de rotura al extraer: <#E9D5FF>%value%%"
+    lore: ["<gray>Izquierdo +5 · derecho -5", "<dark_gray>%path%"]
+  opt-book-break:
+    material: TNT
+    name: "<#C084FC>Riesgo de rotura si falla un libro: <#E9D5FF>%value%%"
+    lore: ["<gray>Izquierdo +5 · derecho -5", "<dark_gray>%path%"]

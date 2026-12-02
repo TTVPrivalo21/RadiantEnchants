@@ -1,0 +1,48 @@
+name: RadiantEnchants
+version: '${project.version}'
+main: dev.privalo.enchants.RadiantEnchants
+api-version: '1.21'
+description: '${project.description}'
+author: Privalo21
+website: https://github.com/TTVPrivalo21/RadiantEnchants
+softdepend: [PlaceholderAPI, Vault, RadiantItems]
+
+commands:
+  enchants:
+    description: Mesa de encantamientos personalizados (sin argumentos abre la GUI).
+    usage: /enchants [list|info|help|admin]
+    aliases: [radiantenchants, renchants, ce]
+  disenchant:
+    description: Abre la mesa de desencantamiento para el ítem de tu mano.
+    usage: /disenchant
+    aliases: [desencantar]
+  enchantgive:
+    description: Da un libro de encantamiento personalizado a un jugador.
+    usage: /enchantgive <jugador> <encantamiento> [nivel] [éxito%]
+    aliases: [egive]
+
+permissions:
+  radiantenchants.use:
+    description: Comandos básicos (/enchants list, info, help).
+    default: true
+  radiantenchants.table:
+    description: Abrir la mesa de encantamientos (/enchants o el bloque configurado).
+    default: true
+  radiantenchants.disenchant:
+    description: Abrir la mesa de desencantamiento (/disenchant o el bloque configurado).
+    default: true
+  radiantenchants.books:
+    description: Aplicar libros personalizados arrastrándolos sobre un ítem.
+    default: true
+  radiantenchants.give:
+    description: Usar /enchantgive.
+    default: op
+  radiantenchants.admin:
+    description: Menú y comandos de administración, modo prueba, recarga y avisos de actualización.
+    default: op
+    children:
+      radiantenchants.use: true
+      radiantenchants.table: true
+      radiantenchants.disenchant: true
+      radiantenchants.books: true
+      radiantenchants.give: true

@@ -1,0 +1,13 @@
+[33mcommit a6cdb9348cf51658e74df83d5a542ca19cfbcf21[m[33m ([m[1;33mtag: [m[1;33mv1.0.0[m[33m)[m
+Author: TTVPrivalo21 <privalo21twt@gmail.com>
+Date:   Wed Dec 2 04:24:05 2026 -0300
+
+    feat(enchants): RadiantEnchants 1.0.0 — custom enchantments engine
+    
+    PDC-stored enchants with tiers, chance, cooldowns and conflicts; 14 effect
+    types and a 21-enchant catalog in enchants.yml; enchant, books, disenchant
+    and admin GUIs (catalog, inspector, test mode, global options); custom books
+    and scrolls; RadiantItems soft compatibility; Vault and PlaceholderAPI;
+    async player stats; update checker; build-local.sh and offline validator.
+    
+    Co-Authored-By: [1;31mClaude[m Opus 5.5 <noreply@anthropic.com>
