@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="radiantenchants.png" width="320" alt="radiantenchants logo">
+</p>
+
 # RadiantEnchants
 
 Motor de **encantamientos personalizados** para **Paper 1.21.4 → 26.x** (Java 21), parte de la suite Radiant:
