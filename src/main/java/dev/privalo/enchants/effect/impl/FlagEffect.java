@@ -4,11 +4,14 @@ import dev.privalo.enchants.effect.EffectContext;
 import dev.privalo.enchants.effect.EnchantEffect;
 import org.bukkit.configuration.ConfigurationSection;
 
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Effects that only ask the listener to do something with the event:
- * DURABILITY_SAVE (cancel the durability loss), MULTIPLY_DROPS ("copies" extra copies of every drop),
+ * DURABILITY_SAVE (cancel the durability loss), MULTIPLY_DROPS ("copies" extra copies of every drop, optionally
+ * only from "blocks"),
  * REPLANT (replant mature crops) and EXCAVATE (break a square of "radius" around the block).
  */
 public final class FlagEffect implements EnchantEffect {
@@ -18,9 +21,12 @@ public final class FlagEffect implements EnchantEffect {
 
     private final Kind kind;
     private final Scaled value;
+    /** MULTIPLY_DROPS: blocks it works on (empty = any). */
+    private final List<Pattern> blocks;
 
     public FlagEffect(ConfigurationSection section, Kind kind) {
         this.kind = kind;
+        this.blocks = kind == Kind.MULTIPLY_DROPS ? VeinminerEffect.patterns(section) : List.of();
         this.value = switch (kind) {
             case MULTIPLY_DROPS -> Scaled.read(section, "copies", 1).capped(8);
             case EXCAVATE -> Scaled.read(section, "radius", 1).capped(3);
@@ -40,6 +46,10 @@ public final class FlagEffect implements EnchantEffect {
             case DURABILITY_SAVE -> context.cancelEvent();
             case MULTIPLY_DROPS -> {
                 if (context.drops() == null && context.block() == null && !context.simulated()) {
+                    return false;
+                }
+                if (!blocks.isEmpty() && context.block() != null
+                        && !VeinminerEffect.matches(blocks, context.block().getType())) {
                     return false;
                 }
                 context.extraDrops(value.intAt(level));

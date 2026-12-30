@@ -4847,6 +4847,8 @@ enchants:
     effect:
       type: "MULTIPLY_DROPS"
       copies: 1
+      # Sin "blocks" copiaría los drops de cualquier bloque.
+      blocks: ["*_ORE", "ANCIENT_DEBRIS"]
 
   sage_miner:
     name: "Minero sabio"

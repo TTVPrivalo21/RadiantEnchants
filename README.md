@@ -14,7 +14,7 @@ mesa de encantar, mesa de desencantar y panel de administración por GUI, libros
 
 ## Instalación
 
-1. Compila con `./build-local.sh` (o `mvn package`) y copia `target/RadiantEnchants-1.0.0.jar` a `plugins/`.
+1. Compila con `./build-local.sh` (o `mvn package`) y copia `target/RadiantEnchants-1.0.1.jar` a `plugins/`.
 2. Arranca el servidor. Se crea:
 
 ```
@@ -41,7 +41,7 @@ Al actualizar, las claves nuevas de `enchants.yml` y `menus.yml` se añaden sola
   El veinminer y la excavación rompen los bloques extra con `Player#breakBlock`, así que las protecciones
   (WorldGuard, RadiantClaims…) se consultan bloque a bloque y la herramienta se desgasta normalmente.
 - Las copias extra de drops (`MULTIPLY_DROPS`) nunca duplican un bloque colocado que se suelta a sí mismo
-  (troncos, menas con toque de seda…) ni el inventario de un jugador muerto.
+  (troncos, menas con toque de seda, caña…), ni un cultivo sin madurar, ni el inventario de un jugador muerto.
 
 ### Triggers
 
@@ -92,7 +92,7 @@ cambiando guiones por guiones bajos (`max-hearts` → `%max_hearts%`), salvo los
 | `MAGNET` | PASSIVE, BLOCK_BREAK, KILL | `radius` (máx. 16), `orbs` |
 | `REPAIR` | PASSIVE, BLOCK_BREAK, KILL, DEFEND | `durability`: repara el ítem que lleva el encantamiento |
 | `DURABILITY_SAVE` | DURABILITY | sin parámetros: la probabilidad es `chance` |
-| `MULTIPLY_DROPS` | BLOCK_BREAK, KILL, FISH | `copies` (máx. 8) |
+| `MULTIPLY_DROPS` | BLOCK_BREAK, KILL, FISH | `copies` (máx. 8), `blocks` (opcional: solo esos bloques) |
 | `REPLANT` | BLOCK_BREAK | sin parámetros: replanta cultivos maduros gastando una semilla del drop |
 | `EXCAVATE` | BLOCK_BREAK | `radius` (máx. 3; `%size%` = 3x3, 5x5…): rompe un área en el plano que miras |
 
@@ -206,7 +206,7 @@ de economía enlazado. Sin Vault el plugin funciona igual cobrando solo niveles 
 ## Desarrollo
 
 ```bash
-./build-local.sh      # Maven si existe; si no, javac contra ~/.m2 → target/RadiantEnchants-1.0.0.jar
+./build-local.sh      # Maven si existe; si no, javac contra ~/.m2 → target/RadiantEnchants-1.0.1.jar
 ./validate-yaml.sh    # valida config.yml, enchants.yml, menus.yml y plugin.yml sin servidor
 ```
 
@@ -215,10 +215,19 @@ parámetros numéricos y sus límites, condiciones (`conditions`), pociones, son
 descripciones (del efecto y de las condiciones), conflictos, `obtainable` y que cada
 clave usada en el código exista en los YAML.
 
+## Novedades
+
+### 1.0.1
+
+- Prospector solo copia los drops de minerales; antes copiaba también los de otros bloques, como la piedra. El filtro
+  `blocks` se añade solo a tu `enchants.yml` si conservas ese encantamiento.
+- Los encantamientos de copia ya no duplican cultivos sin madurar ni caña, cactus y similares.
+- `MULTIPLY_DROPS` acepta `blocks` para limitar en qué bloques actúa.
+
 ## Actualizaciones
 
 **Control de versión local.** Al arrancar se compara la versión del jar con `plugins/RadiantEnchants/.last-version`
-(la primera vez se crea con `1.0.0`). Si cambió, la consola muestra `versión anterior -> versión nueva`
+(la primera vez se crea con `1.0.1`). Si cambió, la consola muestra `versión anterior -> versión nueva`
 (o `DOWNGRADE` si bajaste de versión), o un aviso de instalación inicial, y el archivo se actualiza.
 
 **Update checker asíncrono.** Se ejecuta fuera del hilo principal al activar el plugin y en cada

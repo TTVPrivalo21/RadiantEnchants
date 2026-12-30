@@ -19,18 +19,12 @@ public final class VeinminerEffect implements EnchantEffect {
 
     private final Scaled maxBlocks;
     private final boolean requireSneak;
-    private final List<Pattern> patterns = new ArrayList<>();
+    private final List<Pattern> patterns;
 
     public VeinminerEffect(ConfigurationSection section) {
         this.maxBlocks = Scaled.read(section, "max-blocks", 8);
         this.requireSneak = section.getBoolean("require-sneak", false);
-        for (String raw : section.getStringList("blocks")) {
-            String glob = raw.trim().toUpperCase(Locale.ROOT);
-            if (!glob.matches("[A-Z0-9_*]+")) {
-                throw new IllegalArgumentException("blocks: '" + raw + "' no es un material ni un patrón con *");
-            }
-            patterns.add(Pattern.compile(glob.replace("*", "[A-Z0-9_]*")));
-        }
+        this.patterns = patterns(section);
         if (patterns.isEmpty()) {
             throw new IllegalArgumentException("blocks está vacío");
         }
@@ -39,7 +33,24 @@ public final class VeinminerEffect implements EnchantEffect {
         }
     }
 
+    /** Reads "blocks": material names and patterns with *. */
+    static List<Pattern> patterns(ConfigurationSection section) {
+        List<Pattern> patterns = new ArrayList<>();
+        for (String raw : section.getStringList("blocks")) {
+            String glob = raw.trim().toUpperCase(Locale.ROOT);
+            if (!glob.matches("[A-Z0-9_*]+")) {
+                throw new IllegalArgumentException("blocks: '" + raw + "' no es un material ni un patrón con *");
+            }
+            patterns.add(Pattern.compile(glob.replace("*", "[A-Z0-9_]*")));
+        }
+        return patterns;
+    }
+
     public boolean accepts(Material material) {
+        return matches(patterns, material);
+    }
+
+    static boolean matches(List<Pattern> patterns, Material material) {
         String name = material.name();
         for (Pattern pattern : patterns) {
             if (pattern.matcher(name).matches()) {

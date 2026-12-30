@@ -57,7 +57,7 @@ public final class ConfigFile {
     private void addMissingKeys(YamlConfiguration defaults) {
         int missing = 0;
         for (String key : defaults.getKeys(true)) {
-            if (defaults.isConfigurationSection(key) || config.isSet(key) || userContent(key)) {
+            if (defaults.isConfigurationSection(key) || config.isSet(key) || (userContent(key) && !fix(key))) {
                 continue;
             }
             config.set(key, defaults.get(key));
@@ -80,6 +80,12 @@ public final class ConfigFile {
             }
         }
         return false;
+    }
+
+    /** Corrections of catalog entries: added only while the user keeps that entry with the same effect. */
+    private boolean fix(String key) {
+        return key.equals("enchants.prospector.effect.blocks")
+                && "MULTIPLY_DROPS".equalsIgnoreCase((String) config.get("enchants.prospector.effect.type", null));
     }
 
     private static final String[] USER_CONTENT = {"enchants."};

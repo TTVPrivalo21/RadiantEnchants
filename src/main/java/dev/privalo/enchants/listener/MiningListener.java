@@ -8,6 +8,7 @@ import dev.privalo.enchants.enchant.Trigger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Container;
@@ -209,8 +210,10 @@ public final class MiningListener implements Listener {
         if (result.replant()) {
             consumeSeed(event.getItems(), broken.getPlacementMaterial());
         }
-        // a placed block that drops itself (silk-touched ores, logs...) is never copied: only real loot and crops
-        boolean crop = broken instanceof Ageable;
+        // a placed block that drops itself (silk-touched ores, logs, sugar cane...) is never copied, nor is the seed
+        // of a crop that has not grown: only real loot and ripe crops
+        boolean crop = isCrop(broken.getMaterial());
+        boolean copy = !crop || (broken instanceof Ageable age && age.getAge() >= age.getMaximumAge());
         List<ItemStack> extras = new ArrayList<>();
         double furnaceExp = 0;
         Iterator<Item> iterator = event.getItems().iterator();
@@ -227,7 +230,7 @@ public final class MiningListener implements Listener {
                     entity.setItemStack(stack);
                 }
             }
-            if (result.copies() > 0 && (crop || stack.getType() != broken.getMaterial())) {
+            if (result.copies() > 0 && copy && (crop || stack.getType() != broken.getMaterial())) {
                 for (int i = 0; i < result.copies(); i++) {
                     extras.add(stack.clone());
                 }
@@ -269,6 +272,12 @@ public final class MiningListener implements Listener {
     }
 
     /** Replanting costs one seed of the harvest when the drops include it. */
+    /** Plants that ripen; sugar cane, cactus, kelp... also have an age but it says nothing about their drops. */
+    private static boolean isCrop(Material material) {
+        return Tag.CROPS.isTagged(material) || material == Material.NETHER_WART || material == Material.COCOA
+                || material == Material.SWEET_BERRY_BUSH;
+    }
+
     private static void consumeSeed(List<Item> items, Material seed) {
         for (Item entity : items) {
             ItemStack stack = entity.getItemStack();

@@ -337,7 +337,7 @@ public final class ValidateYaml {
                 }
             }
         }
-        if (type == EffectType.VEINMINER) {
+        if (type == EffectType.VEINMINER || type == EffectType.MULTIPLY_DROPS) {
             for (String glob : section.getStringList("blocks")) {
                 Pattern pattern = Pattern.compile(glob.trim().toUpperCase(Locale.ROOT).replace("*", "[A-Z0-9_]*"));
                 boolean any = false;
